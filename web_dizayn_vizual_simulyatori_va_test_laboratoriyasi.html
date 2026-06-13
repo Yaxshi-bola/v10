@@ -1,0 +1,2816 @@
+<!DOCTYPE html>
+<html lang="uz" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Web Dizayn va Grafika — Interaktiv Simulyator</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        slate: {
+                            50: '#f8fafc',
+                            100: '#f1f5f9',
+                            200: '#e2e8f0',
+                            300: '#cbd5e1',
+                            400: '#94a3b8',
+                            500: '#64748b',
+                            600: '#475569',
+                            700: '#334155',
+                            800: '#1e293b',
+                            900: '#0f172a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts & FontAwesome Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;950&family=Fira+Code:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 50%, #cbd5e1 100%);
+        }
+        .dark body {
+            background: linear-gradient(135deg, #090d16 0%, #0f172a 50%, #030712 100%);
+        }
+        /* Custom scrollbar */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.05);
+            border-radius: 20px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.5);
+            border-radius: 20px;
+        }
+        .dark .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(71, 85, 105, 0.5);
+        }
+        
+        /* Premium Watermark */
+        .watermark-bg {
+            background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='250' height='250' viewBox='0 0 250 250'><text fill='rgba(100, 116, 139, 0.015)' font-size='10' font-family='sans-serif' x='20' y='120' transform='rotate(-30 20 120)'>@yomonboIa | @yovvoyiroq</text></svg>");
+        }
+        .dark .watermark-bg {
+            background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='250' height='250' viewBox='0 0 250 250'><text fill='rgba(255, 255, 255, 0.01)' font-size='10' font-family='sans-serif' x='20' y='120' transform='rotate(-30 20 120)'>@yomonboIa | @yovvoyiroq</text></svg>");
+        }
+
+        /* Glassmorphism Styles (Frosted High-Transparency iOS 26 / HyperOS 3 style) */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 10px 40px -10px rgba(15, 23, 42, 0.03);
+        }
+        .dark .glass-panel {
+            background: rgba(15, 23, 42, 0.4);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            box-shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.4);
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.65);
+            border: 1px solid rgba(255, 255, 255, 0.55);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .dark .glass-card {
+            background: rgba(30, 41, 59, 0.25);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+        }
+
+        /* Shining Glass Effect Keyframes */
+        @keyframes sweep {
+            0% { left: -150%; }
+            50% { left: 150%; }
+            100% { left: 150%; }
+        }
+        .shining-glass {
+            position: relative;
+            overflow: hidden;
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 0 4px 20px -5px rgba(0, 0, 0, 0.04);
+        }
+        .dark .shining-glass {
+            background: rgba(15, 23, 42, 0.35);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 4px 20px -5px rgba(0, 0, 0, 0.3);
+        }
+        .shining-glass::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -150%;
+            width: 60%;
+            height: 100%;
+            background: linear-gradient(
+                to right,
+                rgba(255, 255, 255, 0) 0%,
+                rgba(255, 255, 255, 0.75) 50%,
+                rgba(255, 255, 255, 0) 100%
+            );
+            transform: skewX(-25deg);
+            animation: sweep 3.5s infinite ease-in-out;
+        }
+
+        .font-code {
+            font-family: 'Fira Code', monospace;
+        }
+    </style>
+</head>
+<body class="min-h-full flex flex-col watermark-bg transition-colors duration-500 overflow-x-hidden text-slate-800">
+
+    <!-- TOP HEADER NAVIGATION -->
+    <header class="sticky top-0 z-40 bg-white/40 dark:bg-slate-950/30 backdrop-blur-md border-b border-white/50 dark:border-slate-900/40 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+            
+            <!-- Logo & Brand Name -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-white/75 dark:bg-slate-900/50 rounded-2xl flex items-center justify-center border border-white/60 dark:border-slate-800 text-slate-700 dark:text-slate-300 shadow-sm">
+                    <i class="fa-solid fa-laptop-code text-lg text-indigo-500 animate-pulse"></i>
+                </div>
+                <div>
+                    <h1 class="text-xs sm:text-sm md:text-base font-black tracking-tight text-slate-800 dark:text-white leading-tight">Web Dizayn &amp; Grafika</h1>
+                    <p class="text-[9px] sm:text-[10px] font-bold text-slate-500 dark:text-slate-400">Interaktiv Simulyator • 183 ta Savol</p>
+                </div>
+            </div>
+
+            <!-- Premium Navigation Actions -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Glowing Telegram Channel Link button with Shining Glass Effect -->
+                <a href="https://t.me/yovvoyiroq" target="_blank" class="shining-glass inline-flex items-center gap-1.5 px-3 py-2 text-slate-800 dark:text-white rounded-2xl text-[10px] sm:text-xs font-extrabold transition-all duration-200 active:scale-95">
+                    <i class="fa-brands fa-telegram text-sm text-sky-500"></i>
+                    <span>Kanal: <span class="text-indigo-600 dark:text-indigo-400">@yovvoyiroq</span></span>
+                </a>
+
+                <!-- Theme Toggle -->
+                <button id="themeToggleBtn" onclick="toggleTheme()" class="w-9 h-9 flex items-center justify-center bg-white/50 dark:bg-slate-900/40 border border-white/40 dark:border-slate-800/40 hover:bg-white/70 dark:hover:bg-slate-800/60 rounded-2xl text-slate-600 dark:text-slate-300 transition-all duration-200 active:scale-90">
+                    <i id="themeIcon" class="fa-solid fa-moon"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- FLOATING CORNER CONTACT BADGE -->
+    <div class="fixed bottom-4 right-4 z-50 opacity-80 hover:opacity-100 transition-all duration-200">
+        <a href="https://t.me/yomonboIa" target="_blank" class="shining-glass px-4 py-2.5 rounded-full text-[11px] font-extrabold text-slate-700 dark:text-slate-300 flex items-center gap-2 shadow-lg border border-white/45 hover:scale-105 transition-all">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span>Aloqa: @yomonboIa</span>
+        </a>
+    </div>
+
+    <!-- MAIN APP WRAPPER -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col lg:flex-row gap-6 relative">
+
+        <!-- LEFT SIDEBAR -->
+        <section class="w-full lg:w-80 flex flex-col gap-5 shrink-0">
+            
+            <!-- PROGRESS & STATISTICS -->
+            <div class="glass-panel rounded-3xl p-5 transition-all duration-300">
+                <h2 class="text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400 mb-3.5 flex items-center justify-between">
+                    <span>O'zlashtirish tahlili</span>
+                    <i class="fa-solid fa-chart-line text-slate-400"></i>
+                </h2>
+                
+                <div class="grid grid-cols-2 gap-3 mb-4">
+                    <div class="bg-emerald-500/5 dark:bg-emerald-500/10 p-3 rounded-2xl border border-emerald-500/10 dark:border-emerald-500/20 text-center">
+                        <p class="text-[9px] text-emerald-600 dark:text-emerald-400 font-extrabold uppercase">To'g'ri</p>
+                        <p id="correctCountText" class="text-xl font-black text-emerald-600 dark:text-emerald-400">0</p>
+                    </div>
+                    <div class="bg-rose-500/5 dark:bg-rose-500/10 p-3 rounded-2xl border border-rose-500/10 dark:border-rose-500/20 text-center">
+                        <p class="text-[9px] text-rose-600 dark:text-rose-400 font-extrabold uppercase">Noto'g'ri</p>
+                        <p id="wrongCountText" class="text-xl font-black text-rose-600 dark:text-rose-400">0</p>
+                    </div>
+                </div>
+
+                <!-- Progress Bar -->
+                <div>
+                    <div class="flex justify-between text-xs font-extrabold text-slate-600 dark:text-slate-300 mb-1.5">
+                        <span>O'zlashtirish darajasi:</span>
+                        <span id="progressBarPercentage" class="font-black text-indigo-600 dark:text-indigo-400">0%</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden border border-white/40">
+                        <div id="progressBarFill" class="h-full bg-slate-700 dark:bg-slate-200 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                    <div class="flex justify-between text-[10px] text-slate-500 dark:text-slate-400 font-bold mt-2.5">
+                        <span id="answeredRatioText">Bajarildi: 0 / 183</span>
+                        <span id="bookmarkCountText">Saqlanganlar: 0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CONTROLS & CONFIGURATION -->
+            <div class="glass-panel rounded-3xl p-5 transition-all duration-300 flex flex-col gap-4">
+                <h2 class="text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400 flex items-center justify-between">
+                    <span>Sozlamalar</span>
+                    <i class="fa-solid fa-sliders text-slate-400"></i>
+                </h2>
+
+                <!-- Mode Switcher -->
+                <div class="flex bg-slate-200/50 dark:bg-slate-900/50 p-1 rounded-2xl border border-white/20 dark:border-slate-850">
+                    <button id="modeStudyBtn" onclick="changeQuizMode('study')" class="flex-1 py-2 text-xs font-black rounded-xl transition-all duration-300 bg-white dark:bg-slate-800 text-slate-800 dark:text-white shadow-[0_2px_8px_rgba(0,0,0,0.05)]">
+                        O'rganish
+                    </button>
+                    <button id="modeExamBtn" onclick="changeQuizMode('exam')" class="flex-1 py-2 text-xs font-bold rounded-xl transition-all duration-300 text-slate-500 dark:text-slate-400">
+                        Imtihon
+                    </button>
+                </div>
+
+                <!-- Exam Timer -->
+                <div id="examTimerContainer" class="hidden">
+                    <div class="bg-rose-500/10 dark:bg-rose-500/15 border border-rose-500/20 rounded-2xl p-3 flex items-center justify-between text-rose-700 dark:text-rose-400">
+                        <div class="flex items-center gap-2">
+                            <i class="fa-solid fa-hourglass-half animate-spin text-xs"></i>
+                            <span class="text-xs font-black uppercase">Qolgan vaqt:</span>
+                        </div>
+                        <span id="examTimerText" class="font-mono text-sm font-black">60:00</span>
+                    </div>
+                </div>
+
+                <!-- Category Filter -->
+                <div>
+                    <label class="block text-[9px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Mavzular filtri:</label>
+                    <select id="categoryFilter" onchange="filterQuestions()" class="w-full bg-white/50 dark:bg-slate-900/40 border border-white/35 dark:border-slate-800/40 rounded-xl p-2.5 text-xs font-extrabold focus:outline-none focus:ring-1 focus:ring-indigo-400 text-slate-700 dark:text-slate-300">
+                        <option value="all">Barcha mavzular (183 ta savol)</option>
+                        <option value="html">HTML asoslari va teglari</option>
+                        <option value="css">CSS, Wireframe va Responsiv maket</option>
+                        <option value="js">JavaScript va Dinamik veb</option>
+                        <option value="graphics">Kompyuter grafikasi va formatlar</option>
+                        <option value="tools">FrontPage va Veb-dasturlar</option>
+                        <option value="bookmarked">Saqlangan qiyin savollar (★)</option>
+                    </select>
+                </div>
+
+                <!-- Search Input -->
+                <div>
+                    <label class="block text-[9px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Savollardan izlash:</label>
+                    <div class="relative">
+                        <input id="searchInput" oninput="filterQuestions()" type="text" placeholder="Kalit so'zni yozing..." class="w-full bg-white/50 dark:bg-slate-900/40 border border-white/35 dark:border-slate-800/40 rounded-xl pl-9 pr-4 py-2.5 text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-indigo-400 text-slate-700 dark:text-slate-300">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3.5 text-[11px] text-slate-400"></i>
+                    </div>
+                </div>
+
+                <!-- Reset and Shuffle Controls -->
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="shuffleCurrentQuestions()" class="p-2.5 bg-white/40 hover:bg-white/70 dark:bg-slate-900/30 dark:hover:bg-slate-800/40 border border-white/30 dark:border-slate-800 text-slate-700 dark:text-slate-300 font-extrabold text-xs rounded-xl flex items-center justify-center gap-1.5 transition-all">
+                        <i class="fa-solid fa-shuffle text-[10px]"></i>
+                        Aralashtirish
+                    </button>
+                    <button onclick="resetQuizState()" class="p-2.5 bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/20 font-extrabold text-xs rounded-xl flex items-center justify-center gap-1.5 transition-all">
+                        <i class="fa-solid fa-arrow-rotate-left text-[10px]"></i>
+                        Tozalash
+                    </button>
+                </div>
+            </div>
+
+            <!-- QUESTIONS NAVIGATION MAP -->
+            <div class="glass-panel rounded-3xl p-5 transition-all duration-300 flex flex-col flex-1 min-h-[220px] lg:max-h-[350px]">
+                <h2 class="text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400 mb-3 flex items-center justify-between">
+                    <span>Savollar xaritasi</span>
+                    <span id="filteredCountBadge" class="text-[10px] bg-slate-200 dark:bg-slate-800 px-2.5 py-0.5 rounded-full font-black text-slate-600 dark:text-slate-300">183/183</span>
+                </h2>
+                
+                <div class="flex flex-wrap gap-x-2 gap-y-1 text-[9px] text-slate-450 font-bold mb-3">
+                    <span class="flex items-center gap-1"><span class="w-2 h-2 bg-white/50 dark:bg-slate-800 rounded border border-white/45"></span> Ochiq</span>
+                    <span class="flex items-center gap-1"><span class="w-2 h-2 bg-emerald-500 rounded"></span> To'g'ri</span>
+                    <span class="flex items-center gap-1"><span class="w-2 h-2 bg-rose-500 rounded"></span> Xato</span>
+                    <span class="flex items-center gap-1"><span class="w-2 h-2 bg-amber-500 rounded"></span> Yechilgan</span>
+                </div>
+
+                <div id="questionsMapContainer" class="grid grid-cols-5 sm:grid-cols-10 lg:grid-cols-5 gap-1.5 overflow-y-auto flex-1 pr-1 custom-scrollbar">
+                    <!-- Dynamic indicators injected here -->
+                </div>
+            </div>
+
+        </section>
+
+        <!-- RIGHT WORKPLACE (INTERACTIVE CORE EMBEDDED TERMINAL & EMULATOR) -->
+        <section class="flex-1 flex flex-col lg:flex-row gap-5">
+            
+            <!-- LEFT COLUMN: ACTIVE TEST COMPONENT -->
+            <div class="flex-1 flex flex-col gap-5 min-w-0">
+                <!-- CURRENT QUESTION CONTAINER -->
+                <div class="glass-panel rounded-[32px] p-6 sm:p-8 transition-all duration-300 flex flex-col gap-6 relative overflow-hidden">
+                    <div class="absolute inset-0 watermark-bg opacity-[0.05] pointer-events-none"></div>
+
+                    <!-- Question Header -->
+                    <div class="flex items-center justify-between gap-3 z-10">
+                        <div class="flex items-center gap-2">
+                            <span id="questionIndexBadge" class="px-3.5 py-1 bg-slate-800 dark:bg-slate-200 text-white dark:text-slate-900 text-xs font-black rounded-full">SAVOL 1</span>
+                            <span id="questionSourceBadge" class="px-3.5 py-1 bg-white/50 dark:bg-slate-900/40 text-slate-600 dark:text-slate-400 text-[10px] font-bold rounded-full max-w-[150px] sm:max-w-[300px] truncate border border-white/20">Mavzu</span>
+                        </div>
+                        <button id="bookmarkBtn" onclick="toggleBookmarkActiveQuestion()" class="w-9 h-9 flex items-center justify-center rounded-xl hover:bg-white/50 dark:hover:bg-slate-800/40 text-slate-400 dark:text-slate-500 transition-all active:scale-90">
+                            <i class="fa-solid fa-star text-base"></i>
+                        </button>
+                    </div>
+
+                    <!-- Question Text -->
+                    <div class="z-10">
+                        <h3 id="questionTextDisplay" class="text-sm sm:text-base font-extrabold text-slate-850 dark:text-white leading-relaxed bg-white/35 dark:bg-slate-900/20 p-4 rounded-2xl border border-white/35 dark:border-slate-800/50">
+                            ...
+                        </h3>
+                    </div>
+
+                    <!-- Options List Container -->
+                    <div id="optionsListContainer" class="flex flex-col gap-3 z-10">
+                        <!-- Dynamic shuffled options will be loaded here -->
+                    </div>
+
+                    <!-- Navigation Controls -->
+                    <div class="flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-white/25 dark:border-slate-850 pt-5 mt-4 z-10">
+                        <div class="flex gap-2 w-full sm:w-auto">
+                            <button id="prevBtn" onclick="navigateToQuestion(-1)" class="flex-1 sm:flex-initial px-5 py-3 border border-white/30 dark:border-slate-800 rounded-xl hover:bg-white/40 dark:hover:bg-slate-800/30 font-extrabold text-xs flex items-center justify-center gap-1.5 transition-all text-slate-700 dark:text-slate-300">
+                                <i class="fa-solid fa-arrow-left"></i> Oldingisi
+                            </button>
+                            <button id="nextBtn" onclick="navigateToQuestion(1)" class="flex-1 sm:flex-initial px-5 py-3 bg-white/60 dark:bg-slate-800/40 hover:bg-white/80 dark:hover:bg-slate-850/55 border border-white/45 dark:border-slate-800 text-slate-850 dark:text-white font-extrabold text-xs flex items-center justify-center gap-1.5 transition-all">
+                                Keyingisi <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+                        </div>
+
+                        <!-- Finish Exam Action -->
+                        <div class="w-full sm:w-auto flex justify-end">
+                            <button id="examSubmitBtn" onclick="finishExamPrompt()" class="hidden w-full sm:w-auto px-6 py-3 bg-indigo-500 hover:bg-indigo-600 text-white font-black text-xs rounded-xl flex items-center justify-center gap-1.5 shadow-md hover:shadow-lg transition-all animate-pulse">
+                                <i class="fa-solid fa-square-check"></i> Imtihonni topshirish
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- EXPLANATION VIEW CARD (Study Mode Only) -->
+                <div id="explanationCard" class="bg-white/30 dark:bg-slate-900/10 border border-white/40 dark:border-slate-800/40 rounded-[32px] p-6 sm:p-8 shadow-sm transition-all duration-300 flex flex-col gap-3">
+                    <div class="flex items-center gap-2 text-slate-700 dark:text-slate-300">
+                        <i class="fa-solid fa-circle-info text-base text-indigo-500 dark:text-indigo-400"></i>
+                        <h4 class="text-xs font-black uppercase tracking-wider">Tasdiqlangan To'g'ri Javob Izohi</h4>
+                    </div>
+                    <div class="bg-white/40 dark:bg-slate-900/40 rounded-2xl p-4 border border-white/40 dark:border-slate-800/50">
+                        <p id="explanationTextDisplay" class="text-xs sm:text-sm font-semibold italic text-slate-700 dark:text-slate-300 leading-relaxed font-code">
+                            ...
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT COLUMN: INTEGRATED INTERACTIVE VEB-DIZAYN EMULATOR (SANDBOX) -->
+            <div class="w-full lg:w-96 flex flex-col gap-5 shrink-0">
+                <div class="glass-panel rounded-[32px] p-5 flex flex-col h-full min-h-[420px]">
+                    <div class="flex items-center justify-between mb-3 border-b border-white/20 pb-2">
+                        <div class="flex items-center gap-2">
+                            <i class="fa-solid fa-code text-indigo-500 animate-bounce"></i>
+                            <span class="text-xs font-black uppercase tracking-wider">Dizayn Simulyatori</span>
+                        </div>
+                        <span class="text-[9px] px-2 py-0.5 bg-indigo-500/10 text-indigo-500 rounded-full font-bold">Jonli Preview</span>
+                    </div>
+                    
+                    <!-- Live Canvas Sandbox Render Area -->
+                    <div id="visualSandboxContainer" class="flex-1 bg-white/60 dark:bg-slate-900/50 border border-slate-300/40 dark:border-slate-800 rounded-2xl relative overflow-hidden shadow-inner flex flex-col items-center justify-center p-4 min-h-[250px]">
+                        <!-- Dynamic HTML/CSS simulator injected here depending on active question -->
+                        <div class="text-center text-slate-400 p-4">
+                            <i class="fa-solid fa-terminal text-3xl mb-2 text-slate-300"></i>
+                            <p class="text-xs font-semibold">Savolni tanlang yoki javob bering, bu darchada vizual kod simulyatsiyasi aks etadi!</p>
+                        </div>
+                    </div>
+
+                    <!-- Code / Concept Explainer Footer inside Emulator -->
+                    <div class="mt-4 p-3.5 bg-slate-500/5 rounded-2xl border border-slate-300/20">
+                        <div class="flex items-center gap-1.5 mb-1 text-[10px] font-black uppercase text-slate-550">
+                            <i class="fa-solid fa-laptop"></i>
+                            <span>Dasturchi Konsoli</span>
+                        </div>
+                        <div id="emulatorLogText" class="text-[11px] font-mono text-slate-500 dark:text-slate-400 leading-normal">
+                            > Tizim tayyor. Ishni boshlang...
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- RESULT MODAL -->
+    <div id="examResultModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="glass-panel border border-white/40 dark:border-slate-800 rounded-[32px] max-w-lg w-full overflow-hidden shadow-2xl animate-scale-up">
+            
+            <div class="p-6 sm:p-8 flex flex-col items-center text-center border-b border-white/20 dark:border-slate-850">
+                <div class="w-16 h-16 bg-white/20 dark:bg-slate-900/40 text-slate-850 dark:text-white border border-white/30 dark:border-slate-800 rounded-full flex items-center justify-center text-2xl mb-4">
+                    <i class="fa-solid fa-graduation-cap animate-bounce text-indigo-500 dark:text-indigo-400"></i>
+                </div>
+                <h3 class="text-xl font-black text-slate-900 dark:text-white">Imtihon Yakunlandi!</h3>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 font-bold">Veb dizayn va grafik texnologiyalaridan oraliq tahlil natijasi.</p>
+
+                <!-- Numerical Statistics -->
+                <div class="my-6 grid grid-cols-3 gap-3 w-full">
+                    <div class="bg-white/40 dark:bg-slate-900/30 p-3.5 rounded-2xl text-center border border-white/20 dark:border-slate-800">
+                        <p class="text-[9px] font-black text-slate-500 dark:text-slate-400 uppercase">Yechildi</p>
+                        <p id="modalTotalAnswered" class="text-sm font-black text-slate-800 dark:text-white">0</p>
+                    </div>
+                    <div class="bg-emerald-500/10 p-3.5 rounded-2xl text-center border border-emerald-500/20">
+                        <p class="text-[9px] font-black text-emerald-500 uppercase">To'g'ri</p>
+                        <p id="modalCorrect" class="text-sm font-black text-emerald-600 dark:text-emerald-400">0</p>
+                    </div>
+                    <div class="bg-rose-500/10 p-3.5 rounded-2xl text-center border border-rose-500/20">
+                        <p class="text-[9px] font-black text-rose-500 uppercase">Noto'g'ri</p>
+                        <p id="modalIncorrect" class="text-sm font-black text-rose-600 dark:text-rose-400">0</p>
+                    </div>
+                </div>
+
+                <!-- Horizontal Percent Bar -->
+                <div class="w-full bg-slate-200 dark:bg-slate-800 rounded-full h-3 mb-2 overflow-hidden border border-white/20">
+                    <div id="modalPercentBar" class="h-full bg-slate-800 dark:bg-slate-200 rounded-full" style="width: 0%"></div>
+                </div>
+                <p id="modalPercentText" class="text-xs font-black text-slate-800 dark:text-white">Ko'rsatkich: 0%</p>
+                <p id="modalGradeText" class="text-[11px] font-bold text-slate-500 dark:text-slate-400 mt-3 px-2 leading-relaxed"></p>
+            </div>
+
+            <div class="p-4 bg-white/20 dark:bg-slate-950/40 flex flex-col gap-2">
+                <button onclick="reviewExamAnswers()" class="w-full py-3 bg-slate-900 hover:bg-black dark:bg-slate-100 dark:hover:bg-white text-white dark:text-slate-900 font-extrabold text-xs rounded-2xl transition-all shadow-sm">
+                    Xatolarni tahlil qilish (O'rganish rejimida)
+                </button>
+                <button onclick="closeModalAndReset()" class="w-full py-3 bg-white/40 hover:bg-white/60 dark:bg-slate-900/40 dark:hover:bg-slate-800/40 text-slate-800 dark:text-slate-300 border border-white/20 dark:border-slate-800 font-bold text-[10px] rounded-2xl transition-all">
+                    Qayta boshlash
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- CORE JAVASCRIPT DATABASE (183 questions from Web Design course) -->
+    <script>
+        const rawQuestionsData = [
+            {
+                id: 1,
+                q: "HTMLda necha pog'ona sarlavha tashkil qilish mumkin?",
+                answer: "6 pog'ona (h1 dan h6 gacha)",
+                options: ["6 pog'ona (h1 dan h6 gacha)", "3 pog'ona", "5 pog'ona", "8 pog'ona"],
+                explain: "HTMLda jami 6 xil sarlavha tegi mavhud bo'lib, `<h1>` eng katta sarlavha, `<h6>` esa eng kichik sarlavha hisoblanadi.",
+                cat: "html"
+            },
+            {
+                id: 2,
+                q: "HTML da matnni ustiga chizib yozish uchun qaysi tegdan foydalanamiz?",
+                answer: "<strike>",
+                options: ["<strike>", "<u>", "<i>", "<s>"],
+                explain: "HTMLda matnni ustidan o'chirilgan (chizilgan) shaklda yozish uchun `<strike>`, `<s>` yoki `<del>` teglaridan foydalaniladi.",
+                cat: "html"
+            },
+            {
+                id: 3,
+                q: "HTML da kiritilgan matnni brauzer standart o’lchamida tasvirlash uchun qaysi tegdan foydalaniladi?",
+                answer: "<p>",
+                options: ["<p>", "<font>", "<span>", "<div>"],
+                explain: "Oddiy matn bo'laklarini brauzer standart shrift va o'lchamlarida aks ettirish uchun asosan `<p>` (paragraph) tegi qo'llaniladi.",
+                cat: "html"
+            },
+            {
+                id: 4,
+                q: "HTML da kiritiluvchi teglarning vazifasini bekor qiluvchi teg qaysi?",
+                answer: "<xmp>",
+                options: ["<xmp>", "<code>", "<pre>", "<plaintext>"],
+                explain: "`<xmp>` va `<plaintext>` teglari o'z ichidagi barcha HTML kodlarni formatlamasdan, oddiy matn ko'rinishida ekranga chiqaradi.",
+                cat: "html"
+            },
+            {
+                id: 5,
+                q: "Elementning chegarasini (ramka) yaratish uchun qaysi kod to‘g‘ri?",
+                answer: "border: 1px solid black;",
+                options: ["border: 1px solid black;", "border-style: 1px;", "outline-color: black;", "border: black solid;"],
+                explain: "CSSda element atrofiga to'liq ramka berish uchun `border: [qalinlik] [uslub] [rang];` sintaksisi ishlatiladi.",
+                cat: "css"
+            },
+            {
+                id: 6,
+                q: "RGB rang modelida qaysi ranglar bor?",
+                answer: "Qizil, Yashil, Ko'k (Red, Green, Blue)",
+                options: ["Qizil, Yashil, Ko'k (Red, Green, Blue)", "Sariq, Oq, Qora", "Havorang, To'q qizil, Jigarrang", "Sariq, Yashil, Qizil"],
+                explain: "RGB — Red (Qizil), Green (Yashil) va Blue (Ko'k) ranglarining bosh harflaridan olingan rang tizimidir.",
+                cat: "graphics"
+            },
+            {
+                id: 7,
+                q: "Burchaklarni yumaloqlovchi xususiyat qaysi?",
+                answer: "border-radius",
+                options: ["border-radius", "border-round", "corner-radius", "box-radius"],
+                explain: "CSSda har qanday blok elementning burchaklarini yumaloqlash uchun `border-radius` xususiyatidan foydalaniladi.",
+                cat: "css"
+            },
+            {
+                id: 8,
+                q: "HTML da WEB –sahifada necha hil o'lcham qo'llaniladi?",
+                answer: "7 xil",
+                options: ["7 xil", "6 xil", "5 xil", "10 xil"],
+                explain: "Eski HTML `<font size='...'>` tegida o'lchamlar 1 dan 7 gacha (jami 7 xil standart o'lchamda) belgilangan.",
+                cat: "html"
+            },
+            {
+                id: 9,
+                q: "HTML da Web sahifada matn rangi qaysi teg yordamida o'zgartiriladi?",
+                answer: "<font color=\"...\">",
+                options: ["<font color=\"...\">", "<color>", "<p text=\"...\">", "<span font=\"...\">"],
+                explain: "Matn rangini o'zgartirish uchun eskidan `<font>` tegining `color` atributi ishlatib kelingan (Hozirda CSS tavsiya etiladi).",
+                cat: "html"
+            },
+            {
+                id: 10,
+                q: "HTML da Web sahifada fon rangi qaysi teg yordamida o'zgartiriladi?",
+                answer: "<body bgcolor=\"...\">",
+                options: ["<body bgcolor=\"...\">", "<background>", "<body color=\"...\">", "<main background=\"...\">"],
+                explain: "Butun sahifa fonini o'zgartirish uchun `<body>` tegining `bgcolor` (background color) atributi qo'llaniladi.",
+                cat: "html"
+            },
+            {
+                id: 11,
+                q: "HTML da Web-sahifada markerli ro'yhat hosil qilish uchun qaysi teg ishlatiladi?",
+                answer: "<ul>",
+                options: ["<ul>", "<ol>", "<li>", "<dl>"],
+                explain: "Markerli (tartiblanmagan) ro'yxat tuzish uchun `<ul>` (unordered list) tegi ishlatiladi.",
+                cat: "html"
+            },
+            {
+                id: 12,
+                q: "HTML da Web-sahifada nomerlangan ro'yhat hosil qilish uchun qaysi teg ishlatiladi?",
+                answer: "<ol>",
+                options: ["<ol>", "<ul>", "<li>", "<list>"],
+                explain: "Raqamlangan (tartiblangan) ro'yxat yaratish uchun `<ol>` (ordered list) tegi ishlatiladi.",
+                cat: "html"
+            },
+            {
+                id: 13,
+                q: "HTML da Web-sahifada ro'yhat punktlarini belgilash uchun qaysi teg ishlatiladi?",
+                answer: "<li>",
+                options: ["<li>", "<ul>", "<ol>", "<list-item>"],
+                explain: "Har qanday ro'yxat elementi `<li>` (list item) tegi bilan boshlanishi shart.",
+                cat: "html"
+            },
+            {
+                id: 14,
+                q: "HTML da WEB sahifalarni bir-biri bilan bog’lash uchun qaysi teg foydalaniladi?",
+                answer: "<a>",
+                options: ["<a>", "<link>", "<href>", "<route>"],
+                explain: "Boshqa sahifaga yoki saytga giperhavola yaratish uchun `<a>` (anchor) tegining `href` atributi ishlatiladi.",
+                cat: "html"
+            },
+            {
+                id: 15,
+                q: "HTML da WEB sahifalarni pochta qutisi bilan bog’lash uchun qaysi qo’shimcha so’zdan foydalaniladi?",
+                answer: "mailto:",
+                options: ["mailto:", "email:", "sendto:", "mailto@"],
+                explain: "`<a href=\"mailto:admin@gmail.com\">` ko'rinishida pochta manzillariga bog'lanish amalga oshiriladi.",
+                cat: "html"
+            },
+            {
+                id: 16,
+                q: "Bloknot dasturini ishga tushirish ketma-ketligini ko'rsating:",
+                answer: "Start -> All Programs -> Accessories -> Notepad (Pusk -> Vse programmi -> Standartnie -> Bloknot)",
+                options: [
+                    "Start -> All Programs -> Accessories -> Notepad (Pusk -> Vse programmi -> Standartnie -> Bloknot)",
+                    "Start -> Notepad",
+                    "My Computer -> Program Files -> Notepad",
+                    "Desktop -> New Text Document"
+                ],
+                explain: "Standart Windows tizimlarida bloknot dasturi accessories (standartnye) bo'limida joylashgan bo'ladi.",
+                cat: "tools"
+            },
+            {
+                id: 17,
+                q: "HTML da jadval satrlarini birlashtirish uchun qaysi tegdan foydalanamiz?",
+                answer: "rowspan",
+                options: ["rowspan", "colspan", "colspan va rowspan", "merge"],
+                explain: "Satrlarni birlashtirish uchun `rowspan` (row span) atributi, ustunlarni birlashtirish uchun esa `colspan` atributi ishlatiladi.",
+                cat: "html"
+            },
+            {
+                id: 18,
+                q: "HTML da WEB sahifaga joylashtirilayotgan rasm faylini ko'rsatish uchun qaysi teg foydalaniladi?",
+                answer: "<img>",
+                options: ["<img>", "<picture>", "<src>", "<image>"],
+                explain: "HTML sahifasiga rasm joylashtirish uchun yopiq bo'lmagan mustaqil `<img>` tegi xizmat qiladi.",
+                cat: "html"
+            },
+            {
+                id: 19,
+                q: "HTML da WEB sahifaga grafik axborotlarni joylashtirish uchun qaysi teg foydalaniladi?",
+                answer: "<img>",
+                options: ["<img>", "<figure>", "<canvas>", "<svg>"],
+                explain: "Grafik elementlar va rasmlarni tasvirlashning eng asosiy HTML tegi `<img>` (image) hisoblanadi.",
+                cat: "html"
+            },
+            {
+                id: 20,
+                q: "HTML kengaytmasi qanday ma’noni anglatadi?",
+                answer: "HyperText Markup Language (Gipermatnli belgilash tili)",
+                options: [
+                    "HyperText Markup Language (Gipermatnli belgilash tili)",
+                    "HyperText Markdown Layout",
+                    "High Technology Markup Language",
+                    "Hybrid Textual Markup Language"
+                ],
+                explain: "HTML — butun dunyo internet tarmog'ining standart kodi hisoblanib, u gipermatnlarni belgilab chiqishga xizmat qiladi.",
+                cat: "html"
+            },
+            {
+                id: 21,
+                q: "Kursiv matn hosil qiluvchi CSS xususiyati qaysi?",
+                answer: "font-style: italic;",
+                options: ["font-style: italic;", "text-decoration: italic;", "font-weight: italic;", "text-style: italic;"],
+                explain: "Matnni qiyshaytirib (kursiv/italic) yozish uchun CSSda `font-style: italic;` ishlatiladi.",
+                cat: "css"
+            },
+            {
+                id: 22,
+                q: "Sahifa yuqori qismi uchun ishlatiladigan teg qaysi?",
+                answer: "<header>",
+                options: ["<header>", "<head>", "<top>", "<nav>"],
+                explain: "HTML5 standartiga ko'ra veb-saytning yuqori qismini (logotip, qidiruv paneli) ifodalash uchun `<header>` tegi kiritilgan.",
+                cat: "html"
+            },
+            {
+                id: 23,
+                q: "HTTP protokoli nima?",
+                answer: "HyperText Transfer Protocol (Ma'lumot uzatish protokoli)",
+                options: [
+                    "HyperText Transfer Protocol (Ma'lumot uzatish protokoli)",
+                    "High Tech Transport Protocol",
+                    "HyperText Transfer Program",
+                    "Hybrid Text Transfer Protocol"
+                ],
+                explain: "HTTP protokoli — mijoz (brauzer) va server o'rtasida ma'lumotlarni almashish uchun asosiy aloqa vositasidir.",
+                cat: "js"
+            },
+            {
+                id: 24,
+                q: "JavaScript nima?",
+                answer: "Sahifalarga interaktivlik va dinamika beruvchi skript dasturlash tili",
+                options: [
+                    "Sahifalarga interaktivlik va dinamika beruvchi skript dasturlash tili",
+                    "HTML uslublarini boshqaradigan yangi til",
+                    "Faqat server bilan ishlovchi ma'lumotlar bazasi",
+                    "Dizayn yaratish uchun grafik muharrir"
+                ],
+                explain: "JS — frontend dasturlashda sahifaga interaktiv harakatlar, tugma bosilganda animatsiya, so'rovlar yuborish kabi ishlarni bajaradigan tildir.",
+                cat: "js"
+            },
+            {
+                id: 25,
+                q: "Wireframe nima?",
+                answer: "Sayt strukturasining sodda, qoralama va chizmali maketi (skeleti)",
+                options: [
+                    "Sayt strukturasining sodda, qoralama va chizmali maketi (skeleti)",
+                    "Kompyuter simli aloqasini tekshiradigan qurilma",
+                    "Sahifa foni uchun yaratilgan maxsus animatsiya",
+                    "CSS-da moslashuvchan jadval yaratish usuli"
+                ],
+                explain: "Veb-dizaynda dastlabki bosqichda ranglar va rasmlarsiz, sayt strukturasini aniqlab beruvchi sxematik reja (qoralama skelet) wireframe deb ataladi.",
+                cat: "css"
+            },
+            {
+                id: 26,
+                q: "Tashqi CSS faylini HTML-ga ulash qayerda amalga oshiriladi?",
+                answer: "<head> tegi ichida <link> yordamida",
+                options: [
+                    "<head> tegi ichida <link> yordamida",
+                    "<body> tegi boshida <a> yordamida",
+                    "Fayl oxirida <script> yordamida",
+                    "CSS teglari yordamida har bir blok ichida"
+                ],
+                explain: "Tashqi `.css` uslublar fayli HTML sahifasining yuqori `<head>` qismida `<link rel=\"stylesheet\" href=\"...\">` orqali ulanadi.",
+                cat: "css"
+            },
+            {
+                id: 27,
+                q: "Giperhavola yaratish uchun qaysi teg ishlatiladi?",
+                answer: "<a>",
+                options: ["<a>", "<link>", "<href>", "<button>"],
+                explain: "Boshqa veb-sahifaga yoki tashqi saytga havola (link) yaratish uchun `<a>` tegi ishlatiladi (M: `<a href=\"...\">Link</a>`).",
+                cat: "html"
+            },
+            {
+                id: 28,
+                q: "HTML da forma ichidagi ma’lumotlarni tozalash uchun qaysi tegdan foydalanamiz?",
+                answer: "<input type=\"reset\">",
+                options: ["<input type=\"reset\">", "<input type=\"clear\">", "<button type=\"clean\">", "<input type=\"delete\">"],
+                explain: "Formadagi barcha kiritilgan matnlarni boshlang'ich holatiga qaytarish (tozalash) uchun `type=\"reset\"` atributi ishlatiladi.",
+                cat: "html"
+            },
+            {
+                id: 29,
+                q: "HTMLda abzas qaysi tugma (teg) yordamida hosil qilinadi?",
+                answer: "<p>",
+                options: ["<p>", "<br>", "<div>", "<span>"],
+                explain: "Matnli abzas yoki paragraf yaratish uchun `<p>` (paragraph) tegi ishlatiladi.",
+                cat: "html"
+            },
+            {
+                id: 30,
+                q: "Dinamik web sahifalar yaratishda matnni o’chirish uchun qaysi tegdan foydalaniladi?",
+                answer: "<del>",
+                options: ["<del>", "<remove>", "<strike>", "<erase>"],
+                explain: "Matnni o'chirib yuborilgan (ustidan chizilgan) qilib aks ettirish uchun semantik `<del>` tegi ishlatiladi.",
+                cat: "html"
+            },
+            {
+                id: 31,
+                q: "Dinamik web sahifalar yaratishda matnni ajratilgan (belgilangan) holatga o’tkazish uchun qaysi tegdan foydalaniladi?",
+                answer: "<mark>",
+                options: ["<mark>", "<select>", "<highlight>", "<strong>"],
+                explain: "Matn fonini yorqin sariq rangda (markerlangan/belgilangan) ko'rsatish uchun `<mark>` tegi qo'llaniladi.",
+                cat: "html"
+            },
+            {
+                id: 32,
+                q: "Dinamik web sahifalar yaratishda matnni mashinka yozuvi ko’rinishiga o’tkazish uchun qaysi tegdan foydalaniladi?",
+                answer: "<tt>",
+                options: ["<tt>", "<code>", "<pre>", "<kbd>"],
+                explain: "Eski teletayp (`<tt>`) tegi matnlarni simvollar kengligi bir xil bo'lgan mashinka yozuvi ko'rinishiga o'tkazadi.",
+                cat: "html"
+            },
+            {
+                id: 33,
+                q: "Dinamik web sahifalar yaratishda matnni qalin yozuv ko’rinishiga o’tkazish uchun qaysi tegdan foydalaniladi?",
+                answer: "<b>",
+                options: ["<b>", "<i>", "<u>", "<p>"],
+                explain: "Matnni qalin (bold) qilish uchun jismoniy `<b>` yoki mantiqiy `<strong>` teglaridan foydalaniladi.",
+                cat: "html"
+            },
+            {
+                id: 34,
+                q: "HTML da yuqori indeksga yozish uchun qaysi tegdan foydalanamiz?",
+                answer: "<sup>",
+                options: ["<sup>", "<sub>", "<up>", "<index>"],
+                explain: "Matnni daraja ko'rinishida yuqoriga yozish uchun `<sup>` (superscript) tegi ishlatiladi (Masalan: x²).",
+                cat: "html"
+            },
+            {
+                id: 35,
+                q: "HTML da quyi indeksga yozish uchun qaysi tegdan foydalanamiz?",
+                answer: "<sub>",
+                options: ["<sub>", "<sup>", "<down>", "<bottom>"],
+                explain: "Kimyoviy formulalardek matnni pastki indeksga yozish uchun `<sub>` (subscript) tegi ishlatiladi (Masalan: H₂O).",
+                cat: "html"
+            },
+            {
+                id: 36,
+                q: "HTML da chiziq chizish uchun qaysi teg ishlatiladi?",
+                answer: "<hr>",
+                options: ["<hr>", "<br>", "<line>", "<border>"],
+                explain: "Sahifani bo'lish uchun gorizontal to'g'ri chiziq chizuvchi teg `<hr>` (horizontal rule) hisoblanadi.",
+                cat: "html"
+            },
+            {
+                id: 37,
+                q: "HTML da matnni harakatlantirish uchun qaysi tegdan ishlatiladi?",
+                answer: "<marquee>",
+                options: ["<marquee>", "<move>", "<motion>", "<scroll>"],
+                explain: "Ekran bo'ylab o'ngga yoki chapga yuruvchi harakatlanuvchi satr yaratish uchun eskirgan `<marquee>` tegi qo'llaniladi.",
+                cat: "html"
+            },
+            {
+                id: 38,
+                q: "HTML da izohlar qo’yish uchun qaysi tegdan ishlatiladi?",
+                answer: "<!-- ... -->",
+                options: ["<!-- ... -->", "/* ... */", "// ...", "# ..."],
+                explain: "HTML kodining brauzerda ko'rinmasligi va dasturchi uchun izoh qoldirish formati `<!-- izoh -->` ko'rinishida bo'ladi.",
+                cat: "html"
+            },
+            {
+                id: 39,
+                q: "Matn kiritish maydoni uchun qaysi teg ishlatiladi?",
+                answer: "<input type=\"text\">",
+                options: ["<input type=\"text\">", "<textarea>", "<input type=\"string\">", "<text>"],
+                explain: "Foydalanuvchidan qisqa bir qatorli matn kiritishni so'rash uchun `<input type=\"text\">` maydoni yaratiladi.",
+                cat: "html"
+            },
+            {
+                id: 40,
+                q: "Belgilash katakchasi (checkbox) turi qaysi?",
+                answer: "<input type=\"checkbox\">",
+                options: ["<input type=\"checkbox\">", "<input type=\"radio\">", "<input type=\"select\">", "<input type=\"tick\">"],
+                explain: "Bir vaqtning o'zida bir nechta mustaqil variantlarni belgilash (tanlash) katakchasi `<input type=\"checkbox\">` yordamida yaratiladi.",
+                cat: "html"
+            },
+            {
+                id: 41,
+                q: "CSS-da \"Display: flex\" nima uchun ishlatiladi?",
+                answer: "Moslashuvchan va elastik konteyner maketini yaratish uchun",
+                options: [
+                    "Moslashuvchan va elastik konteyner maketini yaratish uchun",
+                    "Grafik tasvirlarni 3D shaklga o'tkazish uchun",
+                    "Faqat matnlarni o'ng tomonga tekislash uchun",
+                    "Kompyuter xotirasini bo'shatish uchun"
+                ],
+                explain: "Flexbox moduli elementlarni satr yoki ustun bo'ylab oson va moslashuvchan (responsive) tartiblash uchun xizmat qiladi.",
+                cat: "css"
+            },
+            {
+                id: 42,
+                q: "WWW qisqartmasi nimani anglatadi?",
+                answer: "World Wide Web (Butunjahon o'rgimchak to'ri)",
+                options: [
+                    "World Wide Web (Butunjahon o'rgimchak to'ri)",
+                    "World Wide Workspace",
+                    "Word Wide Web",
+                    "World Wide Wireless"
+                ],
+                explain: "WWW — internetdagi barcha bir-biri bilan bog'langan global gipermatnli hujjatlar to'plamidir.",
+                cat: "js"
+            },
+            {
+                id: 43,
+                q: "Jadvalda qator yaratish uchun qaysi teg ishlatiladi?",
+                answer: "<tr>",
+                options: ["<tr>", "<td>", "<th>", "<table>"],
+                explain: "HTML jadvalida yangi satr (row) yaratish uchun `<tr>` (table row) tegi ishlatiladi.",
+                cat: "html"
+            },
+            {
+                id: 44,
+                q: "JavaScript nima uchun ishlatiladi?",
+                answer: "Web-sahifaga interaktivlik va dinamik harakatlar qo'shish uchun",
+                options: [
+                    "Web-sahifaga interaktivlik va dinamik harakatlar qo'shish uchun",
+                    "Sahifa foni va ramkalarini bezash uchun",
+                    "Faqat serverga yuklanuvchi rasmlarni siqish uchun",
+                    "Domen nomlarini sotib olish va ro'yxatdan o'tkazish uchun"
+                ],
+                explain: "JavaScript veb-sahifalarni jonlantiradi: tugmalar faolligi, modal oynalar, ma'lumotlarni tekshirish kabi mantiqiy ishlarni bajaradi.",
+                cat: "js"
+            },
+            {
+                id: 45,
+                q: "Matnga soya beruvchi xususiyat qaysi?",
+                answer: "text-shadow",
+                options: ["text-shadow", "box-shadow", "font-shadow", "shadow-color"],
+                explain: "CSSda matn harflari ostiga soya (shadow) tushirish uchun `text-shadow` xususiyatidan foydalaniladi.",
+                cat: "css"
+            },
+            {
+                id: 46,
+                q: "Grafik fayllarning formatlari berilgan javobni aniqlang:",
+                answer: "JPEG, PNG, GIF, SVG",
+                options: [
+                    "JPEG, PNG, GIF, SVG",
+                    "TXT, DOCX, XLSX, PPTX",
+                    "HTML, CSS, JS, PHP",
+                    "MP3, WAV, FLAC, AAC"
+                ],
+                explain: "Raqamli grafik tasvirlarni saqlashning eng mashhur standart formatlari bular: JPEG, PNG, GIF va SVG dir.",
+                cat: "graphics"
+            },
+            {
+                id: 47,
+                q: "O’zida 256 xil rangni jamlovchi animasion grafik tasvirlarni saqlovchi format ko’rsatilgan javobni aniqlang?",
+                answer: "GIF",
+                options: ["GIF", "PNG", "JPEG", "BMP"],
+                explain: "GIF formati maksimal 256 ta rangni qo'llab-quvvatlaydi hamda o'zida harakatlanuvchi animatsiyalarni saqlash xususiyatiga ega.",
+                cat: "graphics"
+            },
+            {
+                id: 48,
+                q: "Web–sahifa yaratishdagi eng muhim instrument nima?",
+                answer: "Matn muharriri va Brauzer",
+                options: [
+                    "Matn muharriri va Brauzer",
+                    "Faqat yuqori tezlikdagi internet aloqasi",
+                    "Faqat printer va skaner qurilmalari",
+                    "Grafik planshet va CorelDraw"
+                ],
+                explain: "Veb-sayt kodlarini yozish uchun oddiy matn muharriri (M: VS Code, Bloknot) va uni ko'rib chiqish uchun veb-brauzer eng muhim birlamchi dasturlardir.",
+                cat: "tools"
+            },
+            {
+                id: 49,
+                q: "Qalin matn hosil qiluvchi CSS xususiyati qaysi?",
+                answer: "font-weight: bold;",
+                options: ["font-weight: bold;", "font-style: bold;", "text-decoration: bold;", "font-size: bold;"],
+                explain: "CSSda matn qalinligini belgilash uchun `font-weight: bold;` yoki sonli qiymatlar (700, 800) qo'llaniladi.",
+                cat: "css"
+            },
+            {
+                id: 50,
+                q: "HTML5 da semantik teg qaysi?",
+                answer: "<article>",
+                options: ["<article>", "<div>", "<span>", "<b>"],
+                explain: "Semantik teglar o'z nomidan mazmun-mohiyatini anglatadi. Masalan: `<article>`, `<section>`, `<nav>`, `<header>`.",
+                cat: "html"
+            },
+            {
+                id: 51,
+                q: "Veb-sayt xaritasi (Sitemap) nima uchun kerak?",
+                answer: "Qidiruv tizimlari (SEO) indeksatsiyasini yaxshilash va sayt strukturasini ko'rsatish uchun",
+                options: [
+                    "Qidiruv tizimlari (SEO) indeksatsiyasini yaxshilash va sayt strukturasini ko'rsatish uchun",
+                    "Faqat foydalanuvchilar yo'nalishini ko'rsatish uchun",
+                    "Sayt yuklanishini silliq qilish uchun",
+                    "Brauzerlar xatolarini tuzatish uchun"
+                ],
+                explain: "`sitemap.xml` fayli qidiruv tizimlari (Google, Yandex) robotlariga sayt sahifalarini to'g'ri va tezroq skanerlashiga (indekslashga) yordam beradi.",
+                cat: "tools"
+            },
+            {
+                id: 52,
+                q: "Responsiv dizaynning asosiy maqsadi nima?",
+                answer: "Sahifaning barcha qurilmalar ekraniga (mobil, planshet, kompyuter) moslashishini ta'minlash",
+                options: [
+                    "Sahifaning barcha qurilmalar ekraniga (mobil, planshet, kompyuter) moslashishini ta'minlash",
+                    "Faqat sahifani internetga tezroq yuklanishini ta'minlash",
+                    "Sayt foydalanuvchilari parollarini himoyalash",
+                    "Rasm ranglarini avtomat moslashtirish"
+                ],
+                explain: "Moslashuvchan (Responsive) dizayn bitta kod yordamida saytning telefon, planshet va katta monitorlarda chiroyli ko'rinishini ta'minlaydi.",
+                cat: "css"
+            },
+            {
+                id: 53,
+                q: "CSS nima uchun xizmat qiladi?",
+                answer: "HTML elementlarining tashqi ko'rinishi va dizaynini (uslublarini) shakllantirish uchun",
+                options: [
+                    "HTML elementlarining tashqi ko'rinishi va dizaynini (uslublarini) shakllantirish uchun",
+                    "Ma'lumotlar bazasini boshqarish uchun",
+                    "Veb-sahifaning mantiqiy va hisoblash ishlarini bajarish uchun",
+                    "Internet tarmoqlarini sozlash uchun"
+                ],
+                explain: "CSS (Cascading Style Sheets) — HTML yaratgan skeletga rang, shrift, soya, animatsiyalar berib bezash uchun mo'ljallangan til.",
+                cat: "css"
+            },
+            {
+                id: 54,
+                q: "Rasm manzilini ko‘rsatish uchun qaysi atribut ishlatiladi?",
+                answer: "src",
+                options: ["src", "href", "url", "link"],
+                explain: "Rasm (`<img>`) tegida manbaga yo'naltirish (Source) uchun `src=\"rasm_nomi.jpg\"` atributi qo'llaniladi.",
+                cat: "html"
+            },
+            {
+                id: 55,
+                q: "Rang tanlash uchun input turi qaysi?",
+                answer: "color",
+                options: ["color", "range", "text", "palette"],
+                explain: "HTMLda foydalanuvchiga maxsus ranglar palitrasini ochib, rang tanlash imkonini beruvchi kod: `<input type=\"color\">`.",
+                cat: "html"
+            },
+            {
+                id: 56,
+                q: "Matnni qalin (bold) qilish uchun qaysi CSS xususiyati ishlatiladi?",
+                answer: "font-weight",
+                options: ["font-weight", "font-style", "text-transform", "font-bold"],
+                explain: "CSSda matnning ingichka yoki qalinligini belgilash xususiyati `font-weight` deb nomlanadi.",
+                cat: "css"
+            },
+            {
+                id: 57,
+                q: "Web-sahifa yuklanish tezligini oshirish uchun nima qilish kerak?",
+                answer: "Rasmlarni siqish, ortiqcha kodlarni kamaytirish, keshdan foydalanish",
+                options: [
+                    "Rasmlarni siqish, ortiqcha kodlarni kamaytirish, keshdan foydalanish",
+                    "Matnlar o'lchamini maksimal darajada kattalashtirish",
+                    "Ko'proq JavaScript animatsiyalardan foydalanish",
+                    "Domen nomini doimiy o'zgartirib turish"
+                ],
+                explain: "Sahifa tez yuklanishi uchun og'ir rasmlarni veb-formatga (masalan, WebP) siqish va CSS/JS fayllarini ortiqcha bo'shliqlardan tozalash kerak.",
+                cat: "tools"
+            },
+            {
+                id: 58,
+                q: "Hosting nima?",
+                answer: "Web-sayt fayllarini internetda doimiy ishlovchi serverda joylashtirish xizmati",
+                options: [
+                    "Web-sayt fayllarini internetda doimiy ishlovchi serverda joylashtirish xizmati",
+                    "Saytning brauzer tabidagi harfli nomi",
+                    "Dasturlarni hakerlardan himoyalovchi drayver",
+                    "Grafik tasvirlarni siqib beruvchi arxivator"
+                ],
+                explain: "Hosting — sayt fayllari dunyoning istalgan chekkasidan 24/7 onlayn ko'rinib turishi uchun kuchli serverlardan ijaraga olingan joy (xizmat).",
+                cat: "tools"
+            },
+            {
+                id: 59,
+                q: "O’zida milliondan ortiq rangni jamlovchi grafik tasvirlarni saqlovchi format ko’rsatilgan javobni aniqlang?",
+                answer: "JPEG",
+                options: ["JPEG", "GIF", "ICO", "BMP"],
+                explain: "JPEG (Joint Photographic Experts Group) formati 16.7 milliondan ortiq rang jozibasini qo'llab-quvvatlab, fotosuratlar uchun idealdir.",
+                cat: "graphics"
+            },
+            {
+                id: 60,
+                q: "Animasiya tasvirlarni saqlovchi format ko’rsatilgan javobni aniqlang?",
+                answer: "GIF",
+                options: ["GIF", "PNG", "JPEG", "WebP"],
+                explain: "Kichik va qisqa muddatli cheksiz aylanuvchi animatsion kadrlarni o'zida saqlovchi format GIF (Graphics Interchange Format)dir.",
+                cat: "graphics"
+            },
+            {
+                id: 61,
+                q: "HTML da matnni kattalashtirib yozish uchun qaysi tegdan foydalanamiz?",
+                answer: "<big>",
+                options: ["<big>", "<large>", "<font size=\"max\">", "<h1>"],
+                explain: "Eski HTML standartida matn o'lchamini standartdan bir pog'ona kattalashtiruvchi teg `<big>` hisoblangan.",
+                cat: "html"
+            },
+            {
+                id: 62,
+                q: "Internet sahifa yaratilgach, nimalarga rioya qilish kerak?",
+                answer: "Validatsiyadan o'tkazish, turli brauzerlarda sinash, doimiy yangilab turish",
+                options: [
+                    "Validatsiyadan o'tkazish, turli brauzerlarda sinash, doimiy yangilab turish",
+                    "Saytni internet tarmog'idan darhol o'chirib qo'yish",
+                    "Faqat bitta turdagi telefon ekranda sinash",
+                    "Barcha matnlarni rasm ko'rinishiga o'tkazish"
+                ],
+                explain: "Sahifa tayyor bo'lgach, W3C standartlariga ko'ra kodlarni tekshirish (validatsiya) va barcha brauzerlarda to'g'ri ishlashini (cross-browser) sinash zarur.",
+                cat: "tools"
+            },
+            {
+                id: 63,
+                q: "HTMLda yangi satrga o'tish uchun qaysi tegdan foydalanamiz?",
+                answer: "<br>",
+                options: ["<br>", "<p>", "<line>", "<break>"],
+                explain: "Yozilayotgan satrni pastga tushirish (yangi qatorga o'tish) uchun yopiq sherigi bo'lmagan mustaqil `<br>` (break) tegi ishlatiladi.",
+                cat: "html"
+            },
+            {
+                id: 64,
+                q: "Bo‘shliq (probel) belgisi HTML kodida qanday yoziladi?",
+                answer: "&nbsp;",
+                options: ["&nbsp;", "&space;", " ", "&nbsp"],
+                explain: "HTMLda brauzer ketma-ket qo'yilgan bo'shliqlarni bitta deb hisoblaydi. Orani ochish uchun maxsus non-breaking space ramzi ya'ni `&nbsp;` yoziladi.",
+                cat: "html"
+            },
+            {
+                id: 65,
+                q: "Mobile First konsepsiyasi nimani anglatadi?",
+                answer: "Sayt dizaynini avval mobil qurilmalar uchun loyihalash, keyin kattaroq ekranlarga moslash",
+                options: [
+                    "Sayt dizaynini avval mobil qurilmalar uchun loyihalash, keyin kattaroq ekranlarga moslash",
+                    "Saytni faqat mobil telefonlarda ishlashini ta'minlash",
+                    "Dizaynga qo'shimcha mobil telefon rasmini qo'shish",
+                    "Saytdan faqat telefon raqamini kiritish maydonini qoldirish"
+                ],
+                explain: "Zamonaviy veb-ishlab chiqishda avval kichik mobil ekranlar uchun dizayn qilinib, keyin u kompyuter darajasigacha kengaytirib boriladi.",
+                cat: "css"
+            },
+            {
+                id: 66,
+                q: "Soya beruvchi CSS xususiyati qaysi?",
+                answer: "box-shadow va text-shadow",
+                options: ["box-shadow va text-shadow", "border-shadow", "shadow-effect", "element-shadow"],
+                explain: "CSSda bloklar (konteynerlar) ostiga soya berish uchun `box-shadow`, matn harflari uchun esa `text-shadow` ishlatiladi.",
+                cat: "css"
+            },
+            {
+                id: 67,
+                q: "Meta tavsifini beruvchi teg qaysi?",
+                answer: "<meta name=\"description\" content=\"...\">",
+                options: [
+                    "<meta name=\"description\" content=\"...\">",
+                    "<meta description=\"...\">",
+                    "<title description=\"...\">",
+                    "<head description=\"...\">"
+                ],
+                explain: "Qidiruv tizimlariga (SEO) sayt haqida qisqacha ma'lumot beruvchi meta-teg `<meta name=\"description\" content=\"...\">` ko'rinishida yoziladi.",
+                cat: "html"
+            },
+            {
+                id: 68,
+                q: "CSS da shrift o‘lchamini belgilovchi xususiyat qaysi?",
+                answer: "font-size",
+                options: ["font-size", "text-size", "font-weight", "text-style"],
+                explain: "Matn shrifti kattaligini piksellar (px) yoki nisbiy (rem, em) birliklarda o'zgartirish uchun `font-size` ishlatiladi.",
+                cat: "css"
+            },
+            {
+                id: 69,
+                q: "Qator elements (inline element) qaysi?",
+                answer: "<span>",
+                options: ["<span>", "<div>", "<p>", "<section>"],
+                explain: "`<span>` va `<a>` kabi elementlar o'zidan keyingi elementni pastga tushirmasdan bir qatorda davom ettiradi (inline elementlar).",
+                cat: "html"
+            },
+            {
+                id: 70,
+                q: "Veb-dizaynda \"Typography\" nima?",
+                answer: "Shriftlar, harflarning joylashuvi va matn o'qiluvchanligi san'ati",
+                options: [
+                    "Shriftlar, harflarning joylashuvi va matn o'qiluvchanligi san'ati",
+                    "Rasm fayllarining bir formatdan ikkinchisiga o'tishi",
+                    "Matnlarni brauzer xotirasidan o'chirish jarayoni",
+                    "Faqat rang palitralarini tanlash qoidasi"
+                ],
+                explain: "Tipografika (Typography) — yozuvlarning vizual joylashuvi, shrift tanlash, satrlararo masofani to'g'ri qo'yib, o'quvchiga matnni jozibador yetkazish san'atidir.",
+                cat: "css"
+            },
+            {
+                id: 71,
+                q: "HTML faylining eng keng tarqalgan kengaytmasi qaysi?",
+                answer: ".html",
+                options: [".html", ".css", ".js", ".word"],
+                explain: "Veb-brauzerlar HTML kodini tanib olishi va ochishi uchun fayl har doim `.html` yoki `.htm` kengaytmasiga ega bo'lishi shart.",
+                cat: "html"
+            },
+            {
+                id: 72,
+                q: "Veb-sahifaning sarlavhasi (brauzer tabida ko'rinadigan qismi) qaysi teg ichida yoziladi?",
+                answer: "<title>",
+                options: ["<title>", "<header>", "<h1>", "<meta>"],
+                explain: "Sayt nomi brauzer oynasining eng yuqori tab panelida ko'rinishi uchun u `<title>` tegi ichiga yoziladi.",
+                cat: "html"
+            },
+            {
+                id: 73,
+                q: "Rasm qo‘shish uchun qaysi teg ishlatiladi?",
+                answer: "<img>",
+                options: ["<img>", "<picture>", "<svg>", "<image>"],
+                explain: "Sahifaga rasm joylashtiradigan standart teg `<img>` hisoblanadi (atributlari: `src`, `alt`).",
+                cat: "html"
+            },
+            {
+                id: 74,
+                q: "CSS-da ID orqali murojaat qilish uchun qaysi belgidan foydalaniladi?",
+                answer: "#",
+                options: ["#", ".", "@", "$"],
+                explain: "CSSda klasslarga nuqta `.` belgisi bilan, unikal ID identifikatorlariga esa panjara `#` belgisi bilan murojaat qilinadi.",
+                cat: "css"
+            },
+            {
+                id: 75,
+                q: "FrontPage dasturida Navigation rejimi nimani ko’rsatadi?",
+                answer: "Veb-saytdagi sahifalar o'rtasidagi iyerarxik va navigatsiya aloqalarini",
+                options: [
+                    "Veb-saytdagi sahifalar o'rtasidagi iyerarxik va navigatsiya aloqalarini",
+                    "Faqat kodlar xatolarini tekshirish oynasini",
+                    "Foydalanuvchining internetga ulanish tezligini",
+                    "Barcha rasmlar albomini"
+                ],
+                explain: "Navigation (Navigatsiya) rejimi saytdagi turli sahifalarning qanday bog'langanligini grafik ko'rinishida sxematik ko'rsatib beradi.",
+                cat: "tools"
+            },
+            {
+                id: 76,
+                q: "FrontPage da qaysi ish rejimlari qo‘llaniladi?",
+                answer: "Design, Split, Code, Preview",
+                options: [
+                    "Design, Split, Code, Preview",
+                    "Normal, Fast, Slow, Error",
+                    "Read-only, Edit, Print, Layout",
+                    "Single, Double, Grid, Frame"
+                ],
+                explain: "Microsoft FrontPage dasturida dizaynerlik (Design), kodlar va dizaynni birgalikda ko'rish (Split), faqat kod (Code) hamda saytni sinash (Preview) rejimlari bor.",
+                cat: "tools"
+            },
+            {
+                id: 77,
+                q: "Folder list qanday oyna?",
+                answer: "Sayt loyihasidagi barcha fayl va papkalar strukturasini ko'rsatadigan oyna",
+                options: [
+                    "Sayt loyihasidagi barcha fayl va papkalar strukturasini ko'rsatadigan oyna",
+                    "Parollarni shifrlaydigan maxfiy fayllar ro'yxati",
+                    "Faqat kompyuter o'chganda ochiladigan zaxira papkasi",
+                    "Internet brauzeridagi barcha ochiq tablar ro'yxati"
+                ],
+                explain: "Folder List loyihadagi barcha `.html`, `.css`, rasmlar va papkalarni daraxtsimon struktura ko'rinishida taqdim etadi.",
+                cat: "tools"
+            },
+            {
+                id: 78,
+                q: "Qaysi rejimda sayt to‘g‘risidagi zaruriy axborotlar (statistika, hajmlar, hisobotlar) aks ettiriladi?",
+                answer: "Reports (Hisobotlar) rejimi",
+                options: ["Reports (Hisobotlar) rejimi", "Navigation rejimi", "Hyperlinks rejimi", "Tasks rejimi"],
+                explain: "Reports rejimi FrontPage-da sayt hajmi, buzilgan havolalar va yuklanish hisobotlarini grafik tahlilda ko'rsatadi.",
+                cat: "tools"
+            },
+            {
+                id: 79,
+                q: "Xatoliklar to’g’risidagi axborotlar qayerda jamlanadi?",
+                answer: "Task list (Vazifalar ro'yxati) yoki Error Console da",
+                options: ["Task list (Vazifalar ro'yxati) yoki Error Console da", "Folder list ichida", "Reports oynasida", "Faqat birinchi bosh sahifa sarlavhasida"],
+                explain: "FrontPage loyihadagi barcha bajarilishi lozim bo'lgan yoki xatoli havolalarni 'Task list' (Vazifalar ro'yxati) oynasida guruhlaydi.",
+                cat: "tools"
+            },
+            {
+                id: 80,
+                q: "Sana tanlash uchun input turi qaysi?",
+                answer: "date",
+                options: ["date", "time", "calendar", "day"],
+                explain: "HTMLda foydalanuvchiga taqvim ochib berish va kun/oy/yil tanlash imkonini beruvchi kod: `<input type=\"date\">`.",
+                cat: "html"
+            },
+            {
+                id: 81,
+                q: "CSS-da \"Padding\" va \"Margin\" ning farqi nimada?",
+                answer: "Padding ichki bo'shliq, Margin esa element chegarasidan tashqaridagi bo'shliqdir",
+                options: [
+                    "Padding ichki bo'shliq, Margin esa element chegarasidan tashqaridagi bo'shliqdir",
+                    "Padding faqat matn o'lchami, Margin esa fon rasmi o'lchamidir",
+                    "Padding element foni rangi, Margin esa chegaraning rangi",
+                    "Ularning hech qanday farqi yo'q, ikkalasi ham bir xil ishlaydi"
+                ],
+                explain: "`padding` element ichidagi bo'shliqni (ramka va kontent orasini) kengaytiradi, `margin` esa elementning tashqi atrofdagi qo'shnilaridan qochish masofasidir.",
+                cat: "css"
+            },
+            {
+                id: 82,
+                q: "HTML da matnni tagiga chizib yozish uchun qaysi tegdan foydalanamiz?",
+                answer: "<u>",
+                options: ["<u>", "<i>", "<s>", "<b>"],
+                explain: "Matn tagiga chizish (Underline) uchun HTMLda `<u>` tegi ishlatiladi (Mantiqiy ekvivalenti `<ins>`).",
+                cat: "html"
+            },
+            {
+                id: 83,
+                q: "HTML da matnni quyuq (qalin) yozish uchun qaysi tegdan foydalanamiz?",
+                answer: "<b> yoki <strong>",
+                options: ["<b> yoki <strong>", "<i> yoki <em>", "<u>", "<p>"],
+                explain: "Qalin matn yaratish uchun jismoniy `<b>` (bold) yoki semantik `<strong>` teglari ishlatiladi.",
+                cat: "html"
+            },
+            {
+                id: 84,
+                q: "HTML da matnni og’ma yozish uchun qaysi tegdan foydalanamiz?",
+                answer: "<i> yoki <em>",
+                options: ["<i> yoki <em>", "<b>", "<u>", "<small>"],
+                explain: "Og'ma (kursiv) yozish uchun jismoniy `<i>` (italic) yoki semantik `<em>` (emphasis) teglari qo'llaniladi.",
+                cat: "html"
+            },
+            {
+                id: 85,
+                q: "HTML da matnni kichiklashtirib yozish uchun qaysi tegdan foydalanamiz?",
+                answer: "<small>",
+                options: ["<small>", "<big>", "<tiny>", "<p class=\"small\">"],
+                explain: "Matnni o'zining standart shriftidan bir daraja kichikroq qilib aks ettirish uchun `<small>` tegi ishlatiladi.",
+                cat: "html"
+            },
+            {
+                id: 86,
+                q: "Domen nima?",
+                answer: "Veb-saytning internet tarmog'idagi unikal harfli manzili",
+                options: [
+                    "Veb-saytning internet tarmog'idagi unikal harfli manzili",
+                    "Kompyuterdagi matn muharriri drayveri",
+                    "Faqat rasmlarni saqlaydigan arxiv xotirasi",
+                    "Sayt fon rasmining nomlanishi"
+                ],
+                explain: "Domen (Domain name) — IP-manzillar (M: 142.250.190.46) o'rniga foydalaniladigan inson tushunuvchi nom (M: google.com).",
+                cat: "tools"
+            },
+            {
+                id: 87,
+                q: "Domen nomi qanday vazifani bajaradi?",
+                answer: "IP-manzilni inson tushunadigan matnli ko'rinishga o'tkazadi",
+                options: [
+                    "IP-manzilni inson tushunadigan matnli ko'rinishga o'tkazadi",
+                    "Sayt dizaynini avtomatik chiroyli ranglarga bo'yaydi",
+                    "Sayt fayllarini server xotirasida saqlab beradi",
+                    "Kodlardagi barcha xatolarni o'z-o'zidan tuzatadi"
+                ],
+                explain: "Domen nomi foydalanuvchilarga sayt manzillarini oson yodda saqlashga xizmat qiladi.",
+                cat: "tools"
+            },
+            {
+                id: 88,
+                q: "Ranglar nazariyasida complementary colors nima?",
+                answer: "Ranglar doirasida bir-biriga qarama-qarshi joylashgan (bir-birini to'ldiruvchi) ranglar",
+                options: [
+                    "Ranglar doirasida bir-biriga qarama-qarshi joylashgan (bir-birini to'ldiruvchi) ranglar",
+                    "Faqat qora va oq ranglarning aralashmasi",
+                    "Veb-sahifada ishlatib bo'lmaydigan zaharli ranglar",
+                    "Monitor nurlanishini kamaytiruvchi maxsus ko'k rang"
+                ],
+                explain: "Rang doirasida bir-biriga qarama-qarshi joylashgan ranglar (M: Qizil va Yashil) birga qo'llanganda yuqori kontrast va joziba beradi.",
+                cat: "graphics"
+            },
+            {
+                id: 95,
+                q: "Tartiblangan ro‘yxat (1, 2, 3...) qaysi teg bilan boshlanadi?",
+                answer: "<ol>",
+                options: ["<ol>", "<ul>", "<li>", "<list>"],
+                explain: "Nomerlangan (tartiblangan) ro'yxat yaratish uchun har doim `<ol>` (ordered list) tegi ishlatiladi.",
+                cat: "html"
+            },
+            {
+                id: 96,
+                q: "CSS faylining kengaytmasi qanday?",
+                answer: ".css",
+                options: [".css", ".html", ".js", ".style"],
+                explain: "Uslublar (styles) brauzer tomonidan to'g'ri o'qilishi uchun tashqi fayl `.css` kengaytmasi bilan saqlanishi shart.",
+                cat: "css"
+            },
+            {
+                id: 97,
+                q: "Eng katta sarlavha tegi qaysi?",
+                answer: "<h1>",
+                options: ["<h1>", "<h6>", "<header>", "<head-title>"],
+                explain: "Sarlavhalar `<h1>` dan `<h6>` gacha boradi. Eng katta va eng muhim sarlavha har doim `<h1>` hisoblanadi.",
+                cat: "html"
+            },
+            {
+                id: 98,
+                q: "Elementning fon rangini o‘zgartirish xususiyati qaysi?",
+                answer: "background-color",
+                options: ["background-color", "color", "bgcolor", "background-style"],
+                explain: "CSSda elementning orqa foni rangini o'zgartirish uchun `background-color` xususiyati qo'llaniladi.",
+                cat: "css"
+            },
+            {
+                id: 101,
+                q: "HTML da Web sahifaga nom berish uchun qaysi tegdan foydalaniladi?",
+                answer: "<title>",
+                options: ["<title>", "<header>", "<h1>", "<meta>"],
+                explain: "Brauzer tabida ko'rinadigan unikal sahifa nomini belgilash uchun `<title>` tegi ishlatiladi.",
+                cat: "html"
+            },
+            {
+                id: 102,
+                q: "HTML da matnni ikki yonga tekislash uchun Align buyrug'i bilan birga qaysi so'z qo'llaniladi?",
+                answer: "justify",
+                options: ["justify", "center", "left", "right"],
+                explain: "Matnni kitoblardek ham chap, ham o'ng tomondan tekis (chetlarini bir chiziqda) qilish uchun `align=\"justify\"` buyrug'i qo'llaniladi.",
+                cat: "html"
+            },
+            {
+                id: 104,
+                q: "HTML da formadagi ma’lumotlarni jo’natish tugmasini yaratish uchun qaysi tegdan foydalanamiz?",
+                answer: "<input type=\"submit\">",
+                options: ["<input type=\"submit\">", "<input type=\"button\">", "<button type=\"reset\">", "<input type=\"send\">"],
+                explain: "Formaga yozilgan ma'lumotlarni serverga qayta ishlash uchun jo'natish tugmasi `type=\"submit\"` atributi bilan hosil qilinadi.",
+                cat: "html"
+            },
+            {
+                id: 105,
+                q: "HTML da formaga ma’lumotlarni kiritishda avtomatik yulduzcha ko’rinishida qabul qilish uchun qaysi tegdan foydalanamiz?",
+                answer: "<input type=\"password\">",
+                options: ["<input type=\"password\">", "<input type=\"text\">", "<input type=\"secret\">", "<input type=\"hidden\">"],
+                explain: "Parol yoki maxfiy kod kiritilayotganda belgilar ko'rinmasdan, nuqta yoki yulduzcha bo'lib turishi uchun `type=\"password\"` kiritiladi.",
+                cat: "html"
+            },
+            {
+                id: 106,
+                q: "HTML da formaga ma’lumotlarni kiritishni tasdiqlash (to’rtburchak holatda belgilanish) ko’rinishidagi tugmani hosil qilish uchun qaysi tegdan foydalanamiz?",
+                answer: "<input type=\"checkbox\">",
+                options: ["<input type=\"checkbox\">", "<input type=\"radio\">", "<input type=\"button\">", "<select>"],
+                explain: "To'rtburchak shakldagi, bir vaqtda bir nechta variant tanlash imkonini beruvchi tugma — checkbox hisoblanadi.",
+                cat: "html"
+            },
+            {
+                id: 107,
+                q: "HTML da formaga ma’lumotlarni kiritishni tasdiqlash (doira holatda belgilanish) ko’rinishidagi tugmani hosil qilish uchun qaysi tegdan foydalanamiz?",
+                answer: "<input type=\"radio\">",
+                options: ["<input type=\"radio\">", "<input type=\"checkbox\">", "<input type=\"button\">", "<option>"],
+                explain: "Faqat bitta variantni tanlash imkonini beruvchi aylanma doiracha tugma — radio tugmasi (`<input type=\"radio\">`) deyiladi.",
+                cat: "html"
+            },
+            {
+                id: 109,
+                q: "HTML da yozilgan ifodani ko’rinishini (bo'shliqlar va yangi qatorlarini) buzmagan holda veb-brauzerga jo’natuvchi teg qaysi?",
+                answer: "<pre>",
+                options: ["<pre>", "<code>", "<xmp>", "<div>"],
+                explain: "`<pre>` (preformatted text) tegi ichidagi barcha bo'shliqlar va enter tugmalari xuddi yozilgandek saqlanib, ekranda aks etadi.",
+                cat: "html"
+            },
+            {
+                id: 110,
+                q: "HTML da jadval satrlarini birlashtirish uchun qaysi tegdan (atributdan) foydalanamiz?",
+                answer: "rowspan",
+                options: ["rowspan", "colspan", "merge", "span"],
+                explain: "Jadvaldagi bir nechta satrlarni (vertikal kataklarni) birlashtirish `rowspan` atributi yordamida amalga oshiriladi.",
+                cat: "html"
+            },
+            {
+                id: 111,
+                q: "HTML da jadval ustunlarini birlashtirish uchun qaysi tegdan (atributdan) foydalanamiz?",
+                answer: "colspan",
+                options: ["colspan", "rowspan", "merge-cols", "colspan-row"],
+                explain: "Jadvalning yonma-yon joylashgan gorizontal ustunlarini birlashtirish uchun `colspan` (column span) ishlatiladi.",
+                cat: "html"
+            },
+            {
+                id: 112,
+                q: "CMS (Content Management System) nima?",
+                answer: "Sayt tarkibini dasturlashsiz boshqarish tizimi",
+                options: [
+                    "Sayt tarkibini dasturlashsiz boshqarish tizimi",
+                    "Kompyuter xotirasini optimallashtiruvchi operatsion tizim",
+                    "Faol internet tarmoqlari o'rtasidagi shifrlash kaliti",
+                    "Grafik formatlarni bir-biriga tarjima qiluvchi qurilma"
+                ],
+                explain: "CMS (Masalan: WordPress) — tayyor andozalar yordamida, dasturlash kodlarisiz ham sayt sahifalarini boshqarish tizimidir.",
+                cat: "tools"
+            },
+            {
+                id: 113,
+                q: "HTML da agar ro'yhat tartib raqami ixtiyoriy sondan boshlansa qaysi atributdan foydalanamiz?",
+                answer: "start",
+                options: ["start", "value", "begin", "type"],
+                explain: "Raqamlangan ro'yxatni (M: 5-sondan boshlash) istalgan sondan boshlash uchun `<ol start=\"5\">` atributi yoziladi.",
+                cat: "html"
+            },
+            {
+                id: 116,
+                q: "HTML da WEB sahifaga jadval kiritish uchun qaysi tegdan foydalanamiz?",
+                answer: "<table>",
+                options: ["<table>", "<tr>", "<td>", "<grid>"],
+                explain: "HTMLda jadvalli ma'lumotlar bilan ishlash uchun boshlang'ich asosiy teg `<table>` hisoblanadi.",
+                cat: "html"
+            },
+            {
+                id: 117,
+                q: "HTML da jadval satrini belgilash uchun qaysi tegdan foydalanamiz?",
+                answer: "<tr>",
+                options: ["<tr>", "<td>", "<th>", "<table>"],
+                explain: "Jadvalda yangi gorizontal qator (satr) hosil qilish uchun `<tr>` (table row) tegi yoziladi.",
+                cat: "html"
+            },
+            {
+                id: 118,
+                q: "HTML da jadval eninig kengligini piksellar yordamida kengaytirish yoki toraytirish tegi (atributi) qaysi?",
+                answer: "width",
+                options: ["width", "height", "size", "cols-width"],
+                explain: "Jadval yoki element eni (kengligi) piksellarda yoki foizlarda `width` atributi bilan belgilanadi.",
+                cat: "html"
+            },
+            {
+                id: 119,
+                q: "HTML da jadval bo'lakchalar borderi eninig pikseller yordamida kengaytirish yoki toraytirish tegi (atributi) qaysi?",
+                answer: "border",
+                options: ["border", "frame", "outline", "stroke"],
+                explain: "Jadval ramkalarining qalinligi `<table border=\"2\">` atributi orqali piksellarda kiritiladi.",
+                cat: "html"
+            },
+            {
+                id: 120,
+                q: "HTML da jadval ustunini (katakchasini) belgilash uchun qaysi tegdan foydalanamiz?",
+                answer: "<td>",
+                options: ["<td>", "<tr>", "<th>", "<table>"],
+                explain: "Jadval satri ichidagi har bir oddiy ma'lumot katakchasi `<td>` (table data) tegi yordamida yaratiladi.",
+                cat: "html"
+            },
+            {
+                id: 121,
+                q: "WebP formati nimasi bilan mashhur?",
+                answer: "Sifatini yo'qotmagan holda hajmi juda kichik bo'lgan zamonaviy rasm formati",
+                options: [
+                    "Sifatini yo'qotmagan holda hajmi juda kichik bo'lgan zamonaviy rasm formati",
+                    "Faqat uch o'lchamli 3D animatsiyalarni saqlashi bilan",
+                    "Serverdagi barcha kodlarni avtomatik shifrlashi bilan",
+                    "O'zida 256 tadan kam rangni jamlashi bilan"
+                ],
+                explain: "Google tomonidan ishlab chiqilgan WebP formati PNG va JPEG formatlaridan 30% gacha kichikroq bo'lib, sayt yuklanishini sezilarli darajada tezlashtiradi.",
+                cat: "graphics"
+            },
+            {
+                id: 122,
+                q: "Web dizaynda kontrast nima uchun muhim?",
+                answer: "Matn o'qiluvchanligi va elementlarning bir-biridan yaqqol ajralib turishi uchun",
+                options: [
+                    "Matn o'qiluvchanligi va elementlarning bir-biridan yaqqol ajralib turishi uchun",
+                    "Sayt yuklanish tezligini sun'iy ravishda oshirish uchun",
+                    "Faqat bitta turdagi shriftni qo'llash uchun",
+                    "IP manzillarni boshqarish jarayoni uchun"
+                ],
+                explain: "Kontrast ranglar (Masalan: oq fonda to'q kulrang matn) foydalanuvchiga qiynalmasdan o'qish va muhim tugmalarni tez ko'rish imkonini beradi.",
+                cat: "graphics"
+            },
+            {
+                id: 123,
+                q: "Bootstrap nima?",
+                answer: "Tayyor dizayn sinflariga ega dunyodagi eng mashhur bepul CSS freymvorki",
+                options: [
+                    "Tayyor dizayn sinflariga ega dunyodagi eng mashhur bepul CSS freymvorki",
+                    "Domen nomlarini sotuvchi global kompaniya",
+                    "Kompyuter xotirasidagi ma'lumotlar bazasi boshqaruvchisi",
+                    "Windows tizimidagi matn tahrirlovchi bloknot"
+                ],
+                explain: "Bootstrap tayyor komponentlar (tugmalar, menyu, jadvallar) va moslashuvchan grid tizimini taqdim etuvchi bepul freymvorkdir.",
+                cat: "css"
+            },
+            {
+                id: 124,
+                q: "Brauzer oynasiga nisbatan mutloq mahkamlangan (skrol qilganda ham joyidan qimirlamaydigan) joylashuv qaysi?",
+                answer: "position: fixed;",
+                options: ["position: fixed;", "position: absolute;", "position: relative;", "position: static;"],
+                explain: "CSSda `position: fixed;` elementni brauzer ekraniga mahkamlab qo'yadi, natijada sahifa skrol qilinayotganda ham u o'zgarmas joyida turaveradi.",
+                cat: "css"
+            },
+            {
+                id: 125,
+                q: "Favicon ulash uchun qaysi teg ishlatiladi?",
+                answer: "<link rel=\"icon\" href=\"...\">",
+                options: [
+                    "<link rel=\"icon\" href=\"...\">",
+                    "<img src=\"favicon.ico\">",
+                    "<title icon=\"...\">",
+                    "<meta favicon=\"...\">"
+                ],
+                explain: "Brauzer tab panelida, sayt nomi yonida kichkina logotipcha (favicon) chiqarish uchun `<link rel=\"icon\">` tegi ishlatiladi.",
+                cat: "html"
+            },
+            {
+                id: 126,
+                q: "Chegara chizig‘ini belgilovchi CSS xususiyati qaysi?",
+                answer: "border",
+                options: ["border", "outline", "padding", "stroke"],
+                explain: "Element atrofiga chiziqli chegara o'rnatish uchun CSSda `border` (ramka) xususiyatidan foydalaniladi.",
+                cat: "css"
+            },
+            {
+                id: 127,
+                q: "Forma (foydalanuvchi ma'lumot kiritish maydoni) yaratish uchun qaysi teg ishlatiladi?",
+                answer: "<form>",
+                options: ["<form>", "<input>", "<button>", "<select>"],
+                explain: "HTML sahifalarida ro'yxatdan o'tish, kiritish maydonlarini guruhlash uchun `<form>` tegi yoziladi.",
+                cat: "html"
+            },
+            {
+                id: 128,
+                q: "Backend dasturchi asosan nima bilan shug‘ullanadi?",
+                answer: "Server, ma'lumotlar bazasi, tizim mantig'i va xavfsizligini dasturlaydi",
+                options: [
+                    "Server, ma'lumotlar bazasi, tizim mantig'i va xavfsizligini dasturlaydi",
+                    "Faqat rasm chizish va veb-sayt dizaynini Figma-da chizish",
+                    "HTML va CSS kodlarini brauzerda bezatish ishlari bilan",
+                    "Internet domen nomlarini sotish bilan"
+                ],
+                explain: "Backend dasturchi foydalanuvchiga ko'rinmaydigan ichki server jarayonlari, bazalar, parollarni shifrlash kabi tizim ortidagi loyihalar ustida ishlaydi.",
+                cat: "js"
+            },
+            {
+                id: 129,
+                q: "Elementni ma'lum nisbatda kattalashtirish uchun qaysi CSS funksiyasi ishlatiladi?",
+                answer: "transform: scale()",
+                options: ["transform: scale()", "transform: rotate()", "zoom-factor", "font-size"],
+                explain: "Elementni yoki rasmni 2 marta yoki ma'lum nisbatda kattalashtirish uchun `transform: scale(2)` xususiyati juda qulay.",
+                cat: "css"
+            },
+            {
+                id: 130,
+                q: "SVG nima?",
+                answer: "Sifati hech qachon buzilmaydigan vektorli grafik format (Scalable Vector Graphics)",
+                options: [
+                    "Sifati hech qachon buzilmaydigan vektorli grafik format (Scalable Vector Graphics)",
+                    "Veb-saytlarni internetda doimiy saqlovchi server xizmati",
+                    "Eski turdagi videolarni siquvchi arxivator",
+                    "HTML fayllarini o'quvchi brauzer turi"
+                ],
+                explain: "SVG (Scalable Vector Graphics) — XML kodlariga asoslangan rasm formati bo'lib, uni cheksiz kattalashtirganda ham sifati mutlaqo buzilmaydi.",
+                cat: "graphics"
+            },
+            {
+                id: 131,
+                q: "HTML da paragraf (abzas) yaratish tegi qaysi?",
+                answer: "<p>",
+                options: ["<p>", "<div>", "<span>", "<br>"],
+                explain: "Veb-sahifada standart paragraf/abzas matnlarini yozish tegi `<p>` hisoblanadi.",
+                cat: "html"
+            },
+            {
+                id: 132,
+                q: "Nechanchi yilda kim tomonidan birinchi kompyuter uchun displey (monitor) yaratilgan?",
+                answer: "1951-yilda Whirlwind kompyuteri uchun MIT olimlari tomonidan",
+                options: [
+                    "1951-yilda Whirlwind kompyuteri uchun MIT olimlari tomonidan",
+                    "1985-yilda Bill Geyts tomonidan",
+                    "1945-yilda Alan Tyuring tomonidan",
+                    "1991-yilda Tim Berners-Li tomonidan"
+                ],
+                explain: "Dunyodagi ilk grafik monitor yoki kompyuter ekrani 1951-yilda Whirlwind kompyuteri tizimi uchun Massachusets Texnologiya Instituti (MIT) laboratoriyasida yaratilgan.",
+                cat: "graphics"
+            },
+            {
+                id: 133,
+                q: "Nechanchi yilda kim tomonidan «Bloknot» (Notepad) nomli dastur yaratildi?",
+                answer: "1983-yilda Richard Brodie (Microsoft Multi-Tool Notepad) tomonidan",
+                options: [
+                    "1983-yilda Richard Brodie (Microsoft Multi-Tool Notepad) tomonidan",
+                    "1995-yilda Microsoft jamoasi tomonidan",
+                    "1970-yilda Unix olimlari tomonidan",
+                    "1990-yilda Linus Torvalds tomonidan"
+                ],
+                explain: "Notepad dasturining ilk ajdodi 1983-yilda Richard Brodie tomonidan Microsoft uchun ishlab chiqilgan.",
+                cat: "tools"
+            },
+            {
+                id: 134,
+                q: "Kompyuter grafikasining qo’llanilish sohalari qaysi bandda to’liq ko’rsatilgan?",
+                answer: "Ilmiy, muhandislik, dizayn, reklama, kompyuter o'yinlari va animatsiya",
+                options: [
+                    "Ilmiy, muhandislik, dizayn, reklama, kompyuter o'yinlari va animatsiya",
+                    "Faqat matnlarni o'qish va printerdan chiqarishda",
+                    "Faqat buxgalteriya hisob-kitoblarini yuritishda",
+                    "Faqat internet domenlarini ro'yxatga olishda"
+                ],
+                explain: "Kompyuter grafikasi bugungi kunda ilmiy, muhandislik (CAD), animatsiya, kino, o'yinlar, dizayn va biznes reklamalarida to'liq qo'llaniladi.",
+                cat: "graphics"
+            },
+            {
+                id: 135,
+                q: "Grafik interfeys nima?",
+                answer: "Foydalanuvchi va kompyuter o'rtasida vizual muloqotni (tugmalar, piktogrammalar yordamida) ta'minlovchi tizim",
+                options: [
+                    "Foydalanuvchi va kompyuter o'rtasida vizual muloqotni (tugmalar, piktogrammalar yordamida) ta'minlovchi tizim",
+                    "Kompyuterning qattiq diskidagi elektr aloqa simlari",
+                    "Faqat printerlarni sozlovchi drayver turi",
+                    "HTML faylining kengaytmali kodi"
+                ],
+                explain: "GUI (Graphical User Interface) foydalanuvchiga faqat buyruqlar yozmasdan, tugmachalar va rasmlar yordamida kompyuter bilan oson muloqot qilish imkonini beradi.",
+                cat: "graphics"
+            },
+            {
+                id: 136,
+                q: "HTML da matnni chapga tekislash uchun Align buyrug'i bilan birga qaysi so'z qo'llaniladi?",
+                answer: "left",
+                options: ["left", "right", "center", "justify"],
+                explain: "Matnni chap tomonga tekislash (Left Alignment) uchun `align=\"left\"` ko'rinishida yoziladi.",
+                cat: "html"
+            },
+            {
+                id: 137,
+                q: "HTML da matnni o’ngga tekislash uchun Align buyrug'i bilan birga qaysi so'z qo'llaniladi?",
+                answer: "right",
+                options: ["right", "left", "center", "justify"],
+                explain: "Matnni o'ng tomonga tekislash (Right Alignment) uchun `align=\"right\"` yoziladi.",
+                cat: "html"
+            },
+            {
+                id: 138,
+                q: "HTML da matnni markazga tekislash uchun Align buyrug'i bilan birga qaysi so'z qo'llaniladi?",
+                answer: "center",
+                options: ["center", "left", "right", "justify"],
+                explain: "Matnni o'rtaga (markazga) tekislash uchun `align=\"center\"` qo'llaniladi.",
+                cat: "html"
+            },
+            {
+                id: 140,
+                q: "Parol kiritish maydoni turi qaysi?",
+                answer: "password",
+                options: ["password", "text", "secret", "hide"],
+                explain: "Foydalanuvchi maxfiy kodlar yoki parollar kiritganda belgilar ko'rinmasdan, datchikda yulduzchalar bo'lishi uchun `<input type=\"password\">` ishlatiladi.",
+                cat: "html"
+            },
+            {
+                id: 141,
+                q: "Media query (ekran shartlari) nima uchun ishlatiladi?",
+                answer: "Veb-sahifani har xil o'lchamdagi (mobil, planshet) ekranlarga moslashtirish uchun",
+                options: [
+                    "Veb-sahifani har xil o'lchamdagi (mobil, planshet) ekranlarga moslashtirish uchun",
+                    "Faqat audio va videolarni tahrirlash dasturi uchun",
+                    "Sayt yuklanish tezligini oshirish uchun",
+                    "Domen xavfsizligini ta'minlash uchun"
+                ],
+                explain: "Media Queries orqali veb-sahifa telefonlarda boshqacha, planshetda boshqacha, kompyuterda esa butunlay boshqacha (moslashuvchan) dizaynda ko'rsatiladi.",
+                cat: "css"
+            },
+            {
+                id: 142,
+                q: "HTMLda Web sahifa tana (asosiy ko'rinadigan) qismini aniqlash uchun qaysi tegdan foydalaniladi?",
+                answer: "<body>",
+                options: ["<body>", "<head>", "<main>", "<html>"],
+                explain: "Web brauzer oynasida ko'rinadigan barcha matnlar, rasmlar va jadvallar har doim `<body>` tegi ichiga yozilishi shart.",
+                cat: "html"
+            },
+            {
+                id: 143,
+                q: "HTML da matnni fiksirlab (belgilar va probellar orasini o'zgartirmasdan) yozish uchun qaysi tegdan foydalanamiz?",
+                answer: "<pre>",
+                options: ["<pre>", "<code>", "<span>", "<div>"],
+                explain: "`<pre>` (preformatted text) tegi ichidagi barcha kodlar va yozilgan matnli formatlar brauzerda aynan o'zgarmasdan namoyon bo'ladi.",
+                cat: "html"
+            },
+            {
+                id: 144,
+                q: "Dunyodagi eng mashhur va ommabop kod muharrirlaridan (redaktorlaridan) biri qaysi?",
+                answer: "VS Code (Visual Studio Code)",
+                options: ["VS Code (Visual Studio Code)", "Photoshop", "MS Word", "CorelDraw"],
+                explain: "Visual Studio Code (VS Code) — hozirgi kunda dunyodagi eng yetakchi, bepul va qulay kod muharriridir.",
+                cat: "tools"
+            },
+            {
+                id: 145,
+                q: "Moslashuvchan (Responsive) dizayn nima?",
+                answer: "Sahifa maketining har qanday o'lchamdagi ekranga silliq va avtomatik moslashishi",
+                options: [
+                    "Sahifa maketining har qanday o'lchamdagi ekranga silliq va avtomatik moslashishi",
+                    "Faqat matnlarni o'z-o'zidan tarjima qiluvchi texnologiya",
+                    "Dizayndagi ranglarni har sekundda avtomatik o'zgarishi",
+                    "Faqat IP-manzillarni aniqlaydigan drayver"
+                ],
+                explain: "Responsive Web Design saytning smartfonlardan tortib televizorlargacha bo'lgan barcha qurilmalarda unutilmas, to'g'ri ko'rinishini ta'minlaydi.",
+                cat: "css"
+            },
+            {
+                id: 146,
+                q: "Elementni sahifada erkin (mutloq koordinatalar asosida) joylashtirish uchun qaysi CSS qiymati ishlatiladi?",
+                answer: "position: absolute;",
+                options: ["position: absolute;", "position: fixed;", "position: static;", "position: relative;"],
+                explain: "CSSda `position: absolute;` eng yaqin joylashuvli otasiga nisbatan elementni xohlagan koordinatada (top, left, right, bottom) joylashtirish imkonini beradi.",
+                cat: "css"
+            },
+            {
+                id: 147,
+                q: "Audio fayllarini ulash (qo‘shish) tegi qaysi?",
+                answer: "<audio>",
+                options: ["<audio>", "<sound>", "<media>", "<voice>"],
+                explain: "HTML5 standartiga ko'ra veb-sahifaga musiqa va audio yozuvlarni kiritish uchun `<audio>` tegi qo'llaniladi.",
+                cat: "html"
+            },
+            {
+                id: 148,
+                q: "HTML5 da asosiy kontent tegi qaysi?",
+                answer: "<main>",
+                options: ["<main>", "<body>", "<section>", "<article>"],
+                explain: "Saytning faqat asosiy markaziy tarkibini (kontentini) o'rab turadigan semantik teg `<main>` hisoblanadi.",
+                cat: "html"
+            },
+            {
+                id: 149,
+                q: "Frontend dasturchi nima bilan shug‘ullanadi?",
+                answer: "Saytning brauzerda ko'rinadigan vizual va interaktiv qismini (HTML, CSS, JS yordamida) ishlab chiqadi",
+                options: [
+                    "Saytning brauzerda ko'rinadigan vizual va interaktiv qismini (HTML, CSS, JS yordamida) ishlab chiqadi",
+                    "Serverlarni va ma'lumotlar bazalarini sozlash bilan",
+                    "Faqat Figma-da rasm chizish bilan",
+                    "Internet tarmoqlarini ulab, drayverlar yozish bilan"
+                ],
+                explain: "Frontend — saytning foydalanuvchi ko'rib, ushlab turadigan vizual hamda foydalanish interfeysini kodlash sohasidir.",
+                cat: "js"
+            },
+            {
+                id: 150,
+                q: "Elementni burchak bo'yicha aylantirish uchun qaysi CSS funksiyasi ishlatiladi?",
+                answer: "transform: rotate()",
+                options: ["transform: rotate()", "transform: scale()", "transform: skew()", "rotate-style"],
+                explain: "Elementlarni yoki rasmlarni (M: 45 darajaga) aylantirish uchun `transform: rotate(45deg);` uslubi qo'llaniladi.",
+                cat: "css"
+            },
+            {
+                id: 151,
+                q: "JPEG formati asosan nima uchun ishlatiladi?",
+                answer: "Fotosuratlar va millionlab rangga ega murakkab tasvirlarni saqlash hamda siqish uchun",
+                options: [
+                    "Fotosuratlar va millionlab rangga ega murakkab tasvirlarni saqlash hamda siqish uchun",
+                    "Shaffof fonli rasmlarni saqlash uchun",
+                    "Qisqa muddatli cheksiz animatsiyalar uchun",
+                    "Kompyuter xotirasidagi dasturlar uchun"
+                ],
+                explain: "JPEG — fotosuratlar va ko'p rangga ega rasmlarni ixcham saqlash, ammo rasm fonini shaffof (transparency) qilmaslik xususiyatiga ega formatdir.",
+                cat: "graphics"
+            },
+            {
+                id: 152,
+                q: "CSS da izoh (comment) yozish qanday amalga oshiriladi?",
+                answer: "/* izoh */",
+                options: ["/* izoh */", "<!-- izoh -->", "// izoh", "# izoh"],
+                explain: "CSS fayli ichida brauzer o'qimaydigan va dasturchi uchun yoziladigan izoh formati `/* izoh */` ko'rinishida bo'ladi.",
+                cat: "css"
+            },
+            {
+                id: 153,
+                q: "Jadvalning sarlavhali ma'lumot katakchasi (Header Cell) tegi qaysi?",
+                answer: "<th>",
+                options: ["<th>", "<td>", "<tr>", "<table>"],
+                explain: "HTML jadvalida ustunlar sarlavhasini qalin va markazda aks ettiruvchi maxsus katak tegi `<th>` (table header) hisoblanadi.",
+                cat: "html"
+            },
+            {
+                id: 154,
+                q: "Linklarning ostidagi chiziqni butunlay olib tashlash uchun nima qilinadi?",
+                answer: "text-decoration: none;",
+                options: ["text-decoration: none;", "link-style: none;", "border: none;", "font-style: clean;"],
+                explain: "Uslublar yordamida saytdagi ko'k havolalar (a) ostidagi chizig'ini olib tashlash kodi: `text-decoration: none;`.",
+                cat: "css"
+            },
+            {
+                id: 155,
+                q: "display: none; xususiyati nima ish bajaradi?",
+                answer: "Elementni sahifadan butunlay yashiradi va u joy egallamaydi",
+                options: [
+                    "Elementni sahifadan butunlay yashiradi va u joy egallamaydi",
+                    "Element rangini o'chirib, oq rangga o'tkazadi",
+                    "Faqat burchaklarini yumaloqlab beradi",
+                    "Fayl kengaytmasini o'zgartiradi"
+                ],
+                explain: "Bu CSS xususiyati o'sha elementni sahifa strukturasidan butunlay yashiradi va u o'zidan keyingi elementlarga joy bo'shatib beradi.",
+                cat: "css"
+            },
+            {
+                id: 156,
+                q: "HTML5 da video fayllarini ulash tegi qaysi?",
+                answer: "<video>",
+                options: ["<video>", "<movie>", "<media>", "<screen>"],
+                explain: "Sahifaga video fayllarni pleyer ko'rinishida kiritish va boshqarish uchun `<video>` tegi joriy etilgan.",
+                cat: "html"
+            },
+            {
+                id: 157,
+                q: "PNG formatining eng asosiy afzalligi nima?",
+                answer: "Shaffoflikni (transparency / orqa fonsiz bo'lishni) qo'llab-quvvatlaydi",
+                options: [
+                    "Shaffoflikni (transparency / orqa fonsiz bo'lishni) qo'llab-quvvatlaydi",
+                    "Hajmining cheksiz siqilishi",
+                    "Harakatlanuvchi animatsiyalarni saqlashi",
+                    "millionlab 3D effektlarni qo'llab-quvvatlashi"
+                ],
+                explain: "PNG (Portable Network Graphics) formati logotiplar va internet rasmlari uchun orqa fonsiz shaffoflikni (alpha channel) saqlash xususiyati bilan mashhurdir.",
+                cat: "graphics"
+            },
+            {
+                id: 158,
+                q: "Matn rangini belgilovchi CSS xususiyati qaysi?",
+                answer: "color",
+                options: ["color", "font-color", "text-color", "background-color"],
+                explain: "CSSda matn harflari rangini o'zgartirish uchun oddiygina `color` xususiyati yoziladi.",
+                cat: "css"
+            },
+            {
+                id: 159,
+                q: "Tugma yaratish uchun qaysi teg ishlatiladi?",
+                answer: "<button>",
+                options: ["<button>", "<input type=\"submit\"> dan tashqari istalgani", "<link>", "<a>"],
+                explain: "HTMLda ustiga bosiladigan interaktiv veb-tugma yaratish uchun `<button>` tegi ishlatiladi.",
+                cat: "html"
+            },
+            {
+                id: 160,
+                q: "CSS selektori nima?",
+                answer: "CSS uslublari qo'llanilishi kerak bo'lgan HTML elementlarini tanlab oluvchi qoida",
+                options: [
+                    "CSS uslublari qo'llanilishi kerak bo'lgan HTML elementlarini tanlab oluvchi qoida",
+                    "Xatolarni tekshiruvchi maxsus tahrirlagich",
+                    "Rasm formatini o'zgartiruvchi veb-qurilma",
+                    "Internet tarmog'ini ulash drayveri"
+                ],
+                explain: "CSS selektorlari brauzerga qaysi HTML tegiga, klassiga yoki ID-iga uslublar berish kerakligini ko'rsatuvchi vositadir.",
+                cat: "css"
+            },
+            {
+                id: 161,
+                q: "HTTPS ning HTTP dan eng asosiy farqi nima?",
+                answer: "Ma'lumotlarni shifrlangan va xavfsiz (SSL/TLS orqali) uzatishida",
+                options: [
+                    "Ma'lumotlarni shifrlangan va xavfsiz (SSL/TLS orqali) uzatishida",
+                    "Yuklanish tezligining 10 barobar tezligida",
+                    "Faqat rasmlarni saqlash imkoniyatida",
+                    "Tizimdagi barcha teglarni bekor qilishida"
+                ],
+                explain: "HTTPS (Hypertext Transfer Protocol Secure) — barcha kiritilgan ma'lumotlarni (parollar, kartalar) hakerlar o'g'irlamasligi uchun shifrlab uzatuvchi xavfsiz protokol hisoblanadi.",
+                cat: "js"
+            },
+            {
+                id: 162,
+                q: "CSS-da \"z-index\" nima vazifani bajaradi?",
+                answer: "Elementlarning ekrandagi qatlamlararo iyerarxiyasini (chuqurligini) boshqaradi",
+                options: [
+                    "Elementlarning ekrandagi qatlamlararo iyerarxiyasini (chuqurligini) boshqaradi",
+                    "Sahifa masshtabini 2 marta kattalashtiradi",
+                    "Faqat rasm ranglar palitrasini o'zgartiradi",
+                    "Matnlar orasidagi bo'shliqlarni yo'qotadi"
+                ],
+                explain: "`z-index` elementlarning xuddi qatlamlar kabi bir-birining ustiga yoki ostiga chiqishini (uchinchi o'lcham chuqurligini) boshqaradi.",
+                cat: "css"
+            },
+            {
+                id: 163,
+                q: "Shaffoflikni belgilovchi xususiyat qaysi?",
+                answer: "opacity (0 dan 1 gacha)",
+                options: ["opacity (0 dan 1 gacha)", "visibility", "rgba-color", "display"],
+                explain: "CSSda elementlarni yoki rasmlarni yarim shaffof qilish uchun `opacity` xususiyatidan foydalaniladi (0.5 qiymat 50% shaffoflik beradi).",
+                cat: "css"
+            },
+            {
+                id: 164,
+                q: "Sahifa pastki (podval) qismi uchun ishlatiladigan teg qaysi?",
+                answer: "<footer>",
+                options: ["<footer>", "<bottom>", "<header>", "<nav>"],
+                explain: "HTML5 semantikasiga ko'ra mualliflik huquqlari va kontaktlar yoziladigan sahifa podvali tegi `<footer>` hisoblanadi.",
+                cat: "html"
+            },
+            {
+                id: 165,
+                q: "DOM nimani anglatadi?",
+                answer: "Document Object Model (Hujjat ob'ektlari modeli)",
+                options: [
+                    "Document Object Model (Hujjat ob'ektlari modeli)",
+                    "Data Object Management",
+                    "Dinamik Object Manager",
+                    "Domen Object Model"
+                ],
+                explain: "DOM — brauzer sahifani yuklagandan so'ng HTML teglarni daraxtsimon iyerarxiyaga keltirishi bo'lib, unga JS orqali o'zgartirish kiritish mumkin.",
+                cat: "js"
+            },
+            {
+                id: 166,
+                q: "Havola (link) manzilini belgilovchi atribut qaysi?",
+                answer: "href",
+                options: ["href", "src", "link", "url"],
+                explain: "Havola `<a>` tegida manzilni ko'rsatish uchun `href=\"https://google.com\"` atributi qo'llaniladi.",
+                cat: "html"
+            },
+            {
+                id: 167,
+                q: "Ko‘p qatorli matn maydoni yaratish tegi qaysi?",
+                answer: "<textarea>",
+                options: ["<textarea>", "<input type=\"text\">", "<input type=\"large\">", "<p class=\"editable\">"],
+                explain: "Foydalanuvchidan uzun fikr yoki izoh kiritishni so'rash uchun ko'p qatorli `<textarea>` tegi ishlatiladi.",
+                cat: "html"
+            },
+            {
+                id: 168,
+                q: "Faqat bitta variant tanlash uchun qaysi tur (type) ishlatiladi?",
+                answer: "radio",
+                options: ["radio", "checkbox", "select", "button"],
+                explain: "Bir nechta variantlar ichidan faqat bitta variantni tanlatish uchun `<input type=\"radio\">` datchigi qo'llaniladi.",
+                cat: "html"
+            },
+            {
+                id: 169,
+                q: "HTTP nimaning qisqartmasi?",
+                answer: "HyperText Transfer Protocol",
+                options: [
+                    "HyperText Transfer Protocol",
+                    "High Tech Transfer Protocol",
+                    "HyperText Transfer Program",
+                    "Hybrid Text Transfer Protocol"
+                ],
+                explain: "HTTP protokoli — mijoz (brauzer) va server o'rtasida ma'lumotlarni almashish uchun asosiy aloqa vositasidir.",
+                cat: "js"
+            },
+            {
+                id: 170,
+                q: "Veb-sayt xaritasi (Sitemap) nima uchun kerak?",
+                answer: "Qidiruv tizimlari (SEO) indeksatsiyasini yaxshilash va sayt strukturasini ko'rsatish uchun",
+                options: [
+                    "Qidiruv tizimlari (SEO) indeksatsiyasini yaxshilash va sayt strukturasini ko'rsatish uchun",
+                    "Faqat foydalanuvchilar yo'nalishini ko'rsatish uchun",
+                    "Sayt yuklanishini silliq qilish uchun",
+                    "Brauzerlar xatolarini tuzatish uchun"
+                ],
+                explain: "`sitemap.xml` fayli qidiruv tizimlari (Google, Yandex) robotlariga sayt sahifalarini to'g'ri va tezroq skanerlashiga (indekslashga) yordam beradi.",
+                cat: "tools"
+            },
+            {
+                id: 171,
+                q: "Responsiv dizaynning asosiy maqsadi nima?",
+                answer: "Sahifaning barcha qurilmalar ekraniga (mobil, planshet, kompyuter) moslashishini ta'minlash",
+                options: [
+                    "Sahifaning barcha qurilmalar ekraniga (mobil, planshet, kompyuter) moslashishini ta'minlash",
+                    "Faqat sahifani internetga tezroq yuklanishini ta'minlash",
+                    "Sayt foydalanuvchilari parollarini himoyalash",
+                    "Rasm ranglarini avtomat moslashtirish"
+                ],
+                explain: "Moslashuvchan (Responsive) dizayn bitta kod yordamida saytning telefon, planshet va katta monitorlarda chiroyli ko'rinishini ta'minlaydi.",
+                cat: "css"
+            },
+            {
+                id: 172,
+                q: "CSS nima uchun xizmat qiladi?",
+                answer: "HTML elementlarining tashqi ko'rinishi va dizaynini (uslublarini) shakllantirish uchun",
+                options: [
+                    "HTML elementlarining tashqi ko'rinishi va dizaynini (uslublarini) shakllantirish uchun",
+                    "Ma'lumotlar bazasini boshqarish uchun",
+                    "Veb-sahifaning mantiqiy va hisoblash ishlarini bajarish uchun",
+                    "Internet tarmoqlarini sozlash uchun"
+                ],
+                explain: "CSS (Cascading Style Sheets) — HTML yaratgan skeletga rang, shrift, soya, animatsiyalar berib bezash uchun mo'ljallangan til.",
+                cat: "css"
+            },
+            {
+                id: 173,
+                q: "Rasm manzilini ko‘rsatish uchun qaysi atribut ishlatiladi?",
+                answer: "src",
+                options: ["src", "href", "url", "link"],
+                explain: "Rasm (`<img>`) tegida manbaga yo'naltirish (Source) uchun `src=\"rasm_nomi.jpg\"` atributi qo'llaniladi.",
+                cat: "html"
+            },
+            {
+                id: 174,
+                q: "Rang tanlash uchun input turi qaysi?",
+                answer: "color",
+                options: ["color", "range", "text", "palette"],
+                explain: "HTMLda foydalanuvchiga maxsus ranglar palitrasini ochib, rang tanlash imkonini beruvchi kod: `<input type=\"color\">`.",
+                cat: "html"
+            },
+            {
+                id: 175,
+                q: "Matnni qalin (bold) qilish uchun qaysi CSS xususiyati ishlatiladi?",
+                answer: "font-weight",
+                options: ["font-weight", "font-style", "text-transform", "font-bold"],
+                explain: "CSSda matnning ingichka yoki qalinligini belgilash xususiyati `font-weight` deb nomlanadi.",
+                cat: "css"
+            },
+            {
+                id: 176,
+                q: "Web-sahifa yuklanish tezligini oshirish uchun nima qilish kerak?",
+                answer: "Rasmlarni siqish, ortiqcha kodlarni kamaytirish, keshdan foydalanish",
+                options: [
+                    "Rasmlarni siqish, ortiqcha kodlarni kamaytirish, keshdan foydalanish",
+                    "Matnlar o'lchamini maksimal darajada kattalashtirish",
+                    "Ko'proq JavaScript animatsiyalardan foydalanish",
+                    "Domen nomini doimiy o'zgartirib turish"
+                ],
+                explain: "Sahifa tez yuklanishi uchun og'ir rasmlarni veb-formatga (masalan, WebP) siqish va CSS/JS fayllarini ortiqcha bo'shliqlardan tozalash kerak.",
+                cat: "tools"
+            },
+            {
+                id: 177,
+                q: "Hosting nima?",
+                answer: "Web-sayt fayllarini internetda doimiy ishlovchi serverda joylashtirish xizmati",
+                options: [
+                    "Web-sayt fayllarini internetda doimiy ishlovchi serverda joylashtirish xizmati",
+                    "Saytning brauzer tabidagi harfli nomi",
+                    "Dasturlarni hakerlardan himoyalovchi drayver",
+                    "Grafik tasvirlarni siqib beruvchi arxivator"
+                ],
+                explain: "Hosting — sayt fayllari dunyoning istalgan chekkasidan 24/7 onlayn ko'rinib turishi uchun kuchli serverlardan ijaraga olingan joy (xizmat).",
+                cat: "tools"
+            },
+            {
+                id: 178,
+                q: "O’zida milliondan ortiq rangni jamlovchi grafik tasvirlarni saqlovchi format ko’rsatilgan javobni aniqlang?",
+                answer: "JPEG",
+                options: ["JPEG", "GIF", "ICO", "BMP"],
+                explain: "JPEG (Joint Photographic Experts Group) formati 16.7 milliondan ortiq rang jozibasini qo'llab-quvvatlab, fotosuratlar uchun idealdir.",
+                cat: "graphics"
+            },
+            {
+                id: 179,
+                q: "Animasiya tasvirlarni saqlovchi format ko’rsatilgan javobni aniqlang?",
+                answer: "GIF",
+                options: ["GIF", "PNG", "JPEG", "WebP"],
+                explain: "Kichik va qisqa muddatli cheksiz aylanuvchi animatsion kadrlarni o'zida saqlovchi format GIF (Graphics Interchange Format)dir.",
+                cat: "graphics"
+            },
+            {
+                id: 180,
+                q: "HTML da matnni kattalashtirib yozish uchun qaysi tegdan foydalanamiz?",
+                answer: "<big>",
+                options: ["<big>", "<large>", "<font size=\"max\">", "<h1>"],
+                explain: "Eski HTML standartida matn o'lchamini standartdan bir pog'ona kattalashtiruvchi teg `<big>` hisoblangan.",
+                cat: "html"
+            },
+            {
+                id: 181,
+                q: "Internet sahifa yaratilgach, nimalarga rioya qilish kerak?",
+                answer: "Validatsiyadan o'tkazish, turli brauzerlarda sinash, doimiy yangilab turish",
+                options: [
+                    "Validatsiyadan o'tkazish, turli brauzerlarda sinash, doimiy yangilab turish",
+                    "Saytni internet tarmog'idan darhol o'chirib qo'yish",
+                    "Faqat bitta turdagi telefon ekranda sinash",
+                    "Barcha matnlarni rasm ko'rinishiga o'tkazish"
+                ],
+                explain: "Sahifa tayyor bo'lgach, W3C standartlariga ko'ra kodlarni tekshirish (validatsiya) va barcha brauzerlarda to'g'ri ishlashini (cross-browser) sinash zarur.",
+                cat: "tools"
+            },
+            {
+                id: 182,
+                q: "HTMLda yangi satrga o'tish uchun qaysi tegdan foydalanamiz?",
+                answer: "<br>",
+                options: ["<br>", "<p>", "<line>", "<break>"],
+                explain: "Yozilayotgan satrni pastga tushirish (yangi qatorga o'tish) uchun yopiq sherigi bo'lmagan mustaqil `<br>` (break) tegi ishlatiladi.",
+                cat: "html"
+            },
+            {
+                id: 183,
+                q: "Bo‘shliq (probel) belgisi HTML kodida qanday yoziladi?",
+                answer: "&nbsp;",
+                options: ["&nbsp;", "&space;", " ", "&nbsp"],
+                explain: "HTMLda brauzer ketma-ket qo'yilgan bo'shliqlarni bitta deb hisoblaydi. Orani ochish uchun maxsus non-breaking space ramzi ya'ni `&nbsp;` yoziladi.",
+                cat: "html"
+            }
+        ];
+
+        // Global Application States
+        let shuffledQuestions = [];
+        let activeQuestions = [];
+        let currentIndex = 0;
+        let quizMode = 'study'; // 'study' or 'exam'
+        let examTimerInterval = null;
+        let examSecondsLeft = 3600; // 60 minutes
+        let examAnswers = {}; // { qId: selectedOption }
+        let studyResults = {}; // { qId: { correct: boolean, selectedOption: string } }
+        let bookmarkedQuestionIds = [];
+
+        // Safe LocalStorage Retrieval to prevent crashes in sandboxed iframes
+        try {
+            bookmarkedQuestionIds = JSON.parse(localStorage.getItem('bookmarked_lit_questions') || '[]');
+        } catch (e) {
+            bookmarkedQuestionIds = [];
+        }
+
+        // Shuffling array
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        // Initialize Options to be random per question (Option Scrambling)
+        function initializeQuestions() {
+            shuffledQuestions = rawQuestionsData.map(q => {
+                const shuffledOpts = shuffleArray([...q.options]);
+                return {
+                    ...q,
+                    options: shuffledOpts
+                };
+            });
+        }
+
+        function loadStateFromLocalStorage() {
+            try {
+                const savedStudyResults = localStorage.getItem('lit_study_results');
+                if (savedStudyResults) {
+                    studyResults = JSON.parse(savedStudyResults);
+                }
+            } catch (e) {
+                studyResults = {};
+            }
+        }
+
+        function saveStateToLocalStorage() {
+            try {
+                localStorage.setItem('lit_study_results', JSON.stringify(studyResults));
+                localStorage.setItem('bookmarked_lit_questions', JSON.stringify(bookmarkedQuestionIds));
+            } catch (e) {
+                // Ignore silently if storage is blocked
+            }
+        }
+
+        // Shuffle current set
+        function shuffleCurrentQuestions() {
+            shuffledQuestions = shuffleArray(shuffledQuestions);
+            shuffledQuestions.forEach(q => {
+                q.options = shuffleArray([...q.options]);
+            });
+            currentIndex = 0;
+            filterQuestions();
+        }
+
+        // Mode Switching
+        function changeQuizMode(mode) {
+            quizMode = mode;
+            const studyBtn = document.getElementById('modeStudyBtn');
+            const examBtn = document.getElementById('modeExamBtn');
+            const timerContainer = document.getElementById('examTimerContainer');
+            const examSubmitBtn = document.getElementById('examSubmitBtn');
+
+            if (mode === 'study') {
+                studyBtn.className = "flex-1 py-2 text-xs font-black rounded-xl transition-all duration-300 bg-white dark:bg-slate-800 text-slate-800 dark:text-white shadow-[0_2px_8px_rgba(0,0,0,0.05)]";
+                examBtn.className = "flex-1 py-2 text-xs font-bold rounded-xl transition-all duration-300 text-slate-500 dark:text-slate-400";
+                timerContainer.classList.add('hidden');
+                examSubmitBtn.classList.add('hidden');
+                clearInterval(examTimerInterval);
+            } else {
+                examBtn.className = "flex-1 py-2 text-xs font-black rounded-xl transition-all duration-300 bg-white dark:bg-slate-800 text-slate-800 dark:text-white shadow-[0_2px_8px_rgba(0,0,0,0.05)]";
+                studyBtn.className = "flex-1 py-2 text-xs font-bold rounded-xl transition-all duration-300 text-slate-500 dark:text-slate-400";
+                timerContainer.classList.remove('hidden');
+                examSubmitBtn.classList.remove('hidden');
+                startExamTimer();
+            }
+            renderQuiz();
+            renderQuestionMap();
+        }
+
+        function startExamTimer() {
+            clearInterval(examTimerInterval);
+            examSecondsLeft = 3600; // Reset
+            updateTimerDisplay();
+            examTimerInterval = setInterval(() => {
+                examSecondsLeft--;
+                updateTimerDisplay();
+                if (examSecondsLeft <= 0) {
+                    clearInterval(examTimerInterval);
+                    finishExam(true);
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(examSecondsLeft / 60);
+            const seconds = examSecondsLeft % 60;
+            document.getElementById('examTimerText').innerText = 
+                `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        // Search & Filtering
+        function filterQuestions() {
+            const filterVal = document.getElementById('categoryFilter').value;
+            const searchVal = document.getElementById('searchInput').value.toLowerCase();
+
+            activeQuestions = shuffledQuestions.filter(q => {
+                const matchesSearch = q.q.toLowerCase().includes(searchVal) || q.answer.toLowerCase().includes(searchVal);
+                
+                if (filterVal === 'all') {
+                    return matchesSearch;
+                } else if (filterVal === 'bookmarked') {
+                    return bookmarkedQuestionIds.includes(q.id) && matchesSearch;
+                } else {
+                    return q.cat === filterVal && matchesSearch;
+                }
+            });
+
+            document.getElementById('filteredCountBadge').innerText = `${activeQuestions.length} / ${rawQuestionsData.length}`;
+            currentIndex = 0;
+            renderQuiz();
+            renderQuestionMap();
+            updateStats();
+        }
+
+        // Dynamic Interactive Emulator Simulation logic
+        // This is a highly creative custom system for computer graphics and web design!
+        function triggerVisualSimulation(questionId) {
+            const container = document.getElementById('visualSandboxContainer');
+            const logBox = document.getElementById('emulatorLogText');
+            
+            // Clean sandbox
+            container.innerHTML = "";
+            
+            if (activeQuestions.length === 0) return;
+            
+            const currentQuestion = rawQuestionsData.find(q => q.id === questionId);
+            if (!currentQuestion) return;
+
+            // Log activity
+            logBox.innerText = `> Skript aniqlandi: [${currentQuestion.cat.toUpperCase()}] savol #${questionId}\n> Kod simulyatsiyasi faollashtirildi...`;
+
+            // Custom renders depending on concepts
+            // Question 1: Header tags
+            if (questionId === 1 || questionId === 101 || questionId === 161) {
+                container.innerHTML = `
+                    <div class="w-full flex flex-col gap-2 p-2">
+                        <h1 class="text-xl font-bold border-b border-indigo-200 pb-1 text-slate-800 dark:text-white">h1: Sarlavha 1</h1>
+                        <h2 class="text-lg font-bold text-slate-700 dark:text-slate-200">h2: Sarlavha 2</h2>
+                        <h3 class="text-base font-bold text-slate-600 dark:text-slate-350">h3: Sarlavha 3</h3>
+                        <h4 class="text-sm font-semibold text-slate-500">h4: Sarlavha 4</h4>
+                        <h5 class="text-xs font-semibold text-slate-400">h5: Sarlavha 5</h5>
+                        <h6 class="text-[10px] font-medium text-slate-450">h6: Sarlavha 6</h6>
+                    </div>
+                `;
+                logBox.innerText += `\n> HTMLda jami 6 ta sarlavha darajasi bor. h1 eng katta, h6 esa eng kichik hisoblanadi.`;
+            }
+            // border-radius
+            else if (questionId === 7) {
+                container.innerHTML = `
+                    <div class="flex flex-col items-center gap-4 w-full">
+                        <div id="borderRadiusDemoBox" class="w-24 h-24 bg-indigo-500 transition-all duration-200 shadow-md" style="border-radius: 12px;"></div>
+                        <div class="w-full flex items-center gap-2">
+                            <span class="text-[10px] font-bold text-slate-400">border-radius:</span>
+                            <input type="range" min="0" max="50" value="12" class="w-full h-1 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-indigo-500" oninput="document.getElementById('borderRadiusDemoBox').style.borderRadius = this.value + 'px'; document.getElementById('brVal').innerText = this.value + 'px'">
+                            <span id="brVal" class="text-[10px] font-bold text-indigo-500 shrink-0">12px</span>
+                        </div>
+                    </div>
+                `;
+                logBox.innerText += `\n> border-radius xususiyati element burchaklarini yumaloqlaydi. Qiymati ortganda to'rtburchak doiraga aylanadi.`;
+            }
+            // RGB Model
+            else if (questionId === 6) {
+                container.innerHTML = `
+                    <div class="flex flex-col items-center gap-4 w-full">
+                        <div id="rgbColorBox" class="w-24 h-24 rounded-2xl shadow-inner transition-colors duration-150" style="background-color: rgb(79, 70, 229);"></div>
+                        <div class="w-full flex flex-col gap-1.5 text-[9px] font-bold text-slate-500">
+                            <div class="flex items-center gap-2">
+                                <span class="w-8 text-rose-500">R (Red)</span>
+                                <input id="rSlider" type="range" min="0" max="255" value="79" class="w-full accent-rose-500 h-1" oninput="updateRGBColor()">
+                                <span id="rVal" class="w-6 text-right">79</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="w-8 text-emerald-500">G (Green)</span>
+                                <input id="gSlider" type="range" min="0" max="255" value="70" class="w-full accent-emerald-500 h-1" oninput="updateRGBColor()">
+                                <span id="gVal" class="w-6 text-right">70</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="w-8 text-indigo-500">B (Blue)</span>
+                                <input id="bSlider" type="range" min="0" max="255" value="229" class="w-full accent-indigo-500 h-1" oninput="updateRGBColor()">
+                                <span id="bVal" class="w-6 text-right">229</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                logBox.innerText += `\n> RGB modelida qizil, yashil va ko'k ranglar qo'shilib rangli tasvir hosil qiladi.`;
+            }
+            // marquee text
+            else if (questionId === 37) {
+                container.innerHTML = `
+                    <div class="w-full border border-indigo-200/50 p-3 rounded-xl bg-white/80 dark:bg-slate-900/60 overflow-hidden">
+                        <marquee class="text-xs font-black text-indigo-600 dark:text-indigo-400">Diqqat! Ushbu matn harakatlanuvchi marquee tegi yordamida yozilgan!</marquee>
+                    </div>
+                `;
+                logBox.innerText += `\n> Marquee tegi veb-sahifadagi matn yoki rasmlarni gorizontal yurgazishga mo'ljallangan.`;
+            }
+            // display: none
+            else if (questionId === 155 || questionId === 173) {
+                container.innerHTML = `
+                    <div class="flex flex-col items-center gap-3 w-full">
+                        <div class="flex gap-2">
+                            <div id="boxD1" class="w-12 h-12 bg-emerald-500 rounded-xl flex items-center justify-center text-white font-bold text-xs shadow">Blok 1</div>
+                            <div id="boxD2" class="w-12 h-12 bg-rose-500 rounded-xl flex items-center justify-center text-white font-bold text-xs shadow transition-all duration-300">Blok 2</div>
+                            <div id="boxD3" class="w-12 h-12 bg-amber-500 rounded-xl flex items-center justify-center text-white font-bold text-xs shadow">Blok 3</div>
+                        </div>
+                        <button onclick="toggleDisplayNone()" class="px-3 py-1.5 bg-indigo-500 hover:bg-indigo-600 text-white rounded-lg font-bold text-[10px] transition-all">Blok 2 ni yashirish (display:none)</button>
+                    </div>
+                `;
+                logBox.innerText += `\n> display: none elementni butunlay yashiradi va u sahifadan joy egallamaydi.`;
+            }
+            // input type color
+            else if (questionId === 55 || questionId === 174) {
+                container.innerHTML = `
+                    <div class="flex flex-col items-center gap-3">
+                        <label class="text-[11px] font-bold text-slate-500">Color Input rang darchasi:</label>
+                        <input type="color" id="paletteDemo" value="#4f46e5" class="w-16 h-10 border border-slate-300 rounded-lg cursor-pointer bg-transparent" oninput="document.getElementById('paletteHex').innerText = this.value">
+                        <span id="paletteHex" class="text-xs font-bold text-indigo-500">#4f46e5</span>
+                    </div>
+                `;
+                logBox.innerText += `\n> input type='color' foydalanuvchiga interaktiv rang tanlash darchasini taqdim etadi.`;
+            }
+            // Font sizes
+            else if (questionId === 8 || questionId === 103) {
+                container.innerHTML = `
+                    <div class="w-full flex flex-col gap-1.5 p-2 items-center justify-center text-xs font-bold">
+                        <span style="font-size: 8px;">Size 1 (font-size: 8px)</span>
+                        <span style="font-size: 11px;">Size 2 (font-size: 11px)</span>
+                        <span style="font-size: 14px;">Size 3 (font-size: 14px)</span>
+                        <span style="font-size: 18px;" class="text-indigo-500">Size 4 (font-size: 18px)</span>
+                        <span style="font-size: 22px;">Size 5 (font-size: 22px)</span>
+                        <span style="font-size: 26px;">Size 6 (font-size: 26px)</span>
+                    </div>
+                `;
+                logBox.innerText += `\n> HTMLda font size 1 dan 7 gacha bo'lgan 7 xil standart o'lchamga ega.`;
+            }
+            // Padding & Margin
+            else if (questionId === 81) {
+                container.innerHTML = `
+                    <div class="w-full flex flex-col gap-2 items-center">
+                        <div class="border border-dashed border-indigo-500 p-2 bg-indigo-500/5 rounded-xl">
+                            <div class="border border-solid border-indigo-500 p-4 bg-indigo-500/10 text-[9px] font-bold text-indigo-600 rounded-lg text-center">
+                                MARGIN (Tashqi masofa)<br>
+                                <span class="bg-indigo-500 text-white px-1.5 py-0.5 rounded text-[8px] inline-block mt-1">PADDING (Ichki masofa)</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                logBox.innerText += `\n> Padding element ramkasi va uning ichidagi matn orasidagi masofadir. Margin esa ramka tashqarisidagi atrofdan cheklanish bo'shlig'i.`;
+            }
+            // Default generic code representation
+            else {
+                container.innerHTML = `
+                    <div class="text-center p-4">
+                        <div class="w-16 h-16 rounded-full bg-indigo-500/10 flex items-center justify-center mx-auto mb-3">
+                            <i class="fa-solid fa-layer-group text-2xl text-indigo-500"></i>
+                        </div>
+                        <h4 class="text-xs font-bold text-slate-700 dark:text-slate-350 mb-1">Interaktiv Kod Konsoli</h4>
+                        <p class="text-[11px] text-slate-400 font-semibold leading-normal">Bu savol uchun vizual simulyatsiya hozircha talab qilinmadi. Dasturchi konsolini va savol izohini tahlil qiling.</p>
+                    </div>
+                `;
+            }
+        }
+
+        // RGB color helper
+        function updateRGBColor() {
+            const r = document.getElementById('rSlider').value;
+            const g = document.getElementById('gSlider').value;
+            const b = document.getElementById('bSlider').value;
+            
+            document.getElementById('rVal').innerText = r;
+            document.getElementById('gVal').innerText = g;
+            document.getElementById('bVal').innerText = b;
+            
+            document.getElementById('rgbColorBox').style.backgroundColor = `rgb(${r}, ${g}, ${b})`;
+            document.getElementById('emulatorLogText').innerText = `> Yangi Rang: rgb(${r}, ${g}, ${b})\n> CSS: background-color: rgb(${r}, ${g}, ${b});`;
+        }
+
+        // display: none helper
+        function toggleDisplayNone() {
+            const target = document.getElementById('boxD2');
+            const logBox = document.getElementById('emulatorLogText');
+            if (target.style.display === 'none') {
+                target.style.display = 'flex';
+                logBox.innerText = `> Blok 2 ko'rinadigan holatda\n> CSS: display: flex; (Element joy egallaydi)`;
+            } else {
+                target.style.display = 'none';
+                logBox.innerText = `> Blok 2 butunlay yashirildi\n> CSS: display: none; (Element joy egallamaydi va o'rnini bo'shatadi)`;
+            }
+        }
+
+        // Render Test Details
+        function renderQuiz() {
+            const container = document.getElementById('optionsListContainer');
+            const explanationCard = document.getElementById('explanationCard');
+            
+            if (activeQuestions.length === 0) {
+                document.getElementById('questionTextDisplay').innerText = "Belgilangan filtrlar bo'yicha savol topilmadi. Filtrlarni tozalab ko'ring.";
+                document.getElementById('questionIndexBadge').innerText = "SAVOL 0";
+                document.getElementById('questionSourceBadge').innerText = "";
+                container.innerHTML = `
+                    <div class="p-6 text-center text-slate-400 dark:text-slate-500 font-bold border border-dashed border-slate-200 dark:border-slate-800 rounded-2xl bg-white/10">
+                        Natija topilmadi.
+                    </div>`;
+                explanationCard.style.display = 'none';
+                return;
+            }
+
+            const current = activeQuestions[currentIndex];
+            
+            // Set Badge Texts
+            document.getElementById('questionIndexBadge').innerText = `SAVOL ${current.id} (${currentIndex + 1} / ${activeQuestions.length})`;
+            
+            let catName = "HTML Asoslari";
+            if (current.cat === 'css') catName = "CSS & Responsive Design";
+            if (current.cat === 'js') catName = "JS & Dinamik Veb";
+            if (current.cat === 'graphics') catName = "Kompyuter Grafikasi";
+            if (current.cat === 'tools') catName = "FrontPage & Veb-Dasturlar";
+            document.getElementById('questionSourceBadge').innerText = catName;
+
+            document.getElementById('questionTextDisplay').innerText = current.q;
+
+            // Trigger simulator
+            triggerVisualSimulation(current.id);
+
+            // Bookmark status
+            const bookmarkBtn = document.getElementById('bookmarkBtn');
+            if (bookmarkedQuestionIds.includes(current.id)) {
+                bookmarkBtn.className = "w-9 h-9 flex items-center justify-center rounded-xl hover:bg-white/50 dark:hover:bg-slate-800/40 text-amber-500 transition-all active:scale-90";
+            } else {
+                bookmarkBtn.className = "w-9 h-9 flex items-center justify-center rounded-xl hover:bg-white/50 dark:hover:bg-slate-800/40 text-slate-400 dark:text-slate-500 transition-all active:scale-90";
+            }
+
+            container.innerHTML = "";
+            explanationCard.style.display = 'none';
+
+            const studyAns = studyResults[current.id];
+            const examAns = examAnswers[current.id];
+
+            // Shuffled options renders
+            current.options.forEach((opt, idx) => {
+                let charLabel = 'A';
+                if (idx === 1) charLabel = 'B';
+                if (idx === 2) charLabel = 'D';
+                if (idx === 3) charLabel = 'E';
+                
+                const button = document.createElement('button');
+                button.className = "w-full p-4 rounded-2xl text-left border text-xs sm:text-sm font-bold transition-all flex items-center justify-between gap-3 active:scale-[0.99] glass-card hover:border-slate-400 dark:hover:border-slate-600 text-slate-800 dark:text-slate-200";
+                
+                button.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <span class="w-8 h-8 rounded-xl bg-slate-200/50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 flex items-center justify-center font-extrabold shrink-0 shadow-sm text-xs border border-white/20">
+                            ${charLabel}
+                        </span>
+                        <span class="leading-snug font-semibold">${opt}</span>
+                    </div>
+                `;
+
+                if (quizMode === 'study') {
+                    if (studyAns) {
+                        button.disabled = true;
+                        if (opt === current.answer) {
+                            button.className = "w-full p-4 rounded-2xl text-left border text-xs sm:text-sm font-bold transition-all flex items-center justify-between gap-3 active:scale-[0.99] border-emerald-500 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300";
+                            button.innerHTML += `<span class="w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[10px] shadow"><i class="fa-solid fa-check"></i></span>`;
+                        } else if (opt === studyAns.selectedOption) {
+                            button.className = "w-full p-4 rounded-2xl text-left border text-xs sm:text-sm font-bold transition-all flex items-center justify-between gap-3 active:scale-[0.99] border-rose-500 bg-rose-500/10 text-rose-800 dark:text-rose-300";
+                            button.innerHTML += `<span class="w-5 h-5 rounded-full bg-rose-500 text-white flex items-center justify-center text-[10px] shadow"><i class="fa-solid fa-xmark"></i></span>`;
+                        } else {
+                            button.className = "w-full p-4 rounded-2xl text-left border text-xs sm:text-sm font-bold transition-all flex items-center justify-between gap-3 active:scale-[0.99] border-slate-200/20 dark:border-slate-800/20 opacity-50";
+                        }
+                    } else {
+                        button.onclick = () => selectStudyOption(current.id, opt);
+                    }
+                } else {
+                    // Exam view styles
+                    if (examAns === opt) {
+                        button.className = "w-full p-4 rounded-2xl text-left border text-xs sm:text-sm font-bold transition-all flex items-center justify-between gap-3 active:scale-[0.99] border-amber-500 bg-amber-500/10 text-amber-800 dark:text-amber-300 shadow-sm";
+                        button.innerHTML += `<span class="w-5 h-5 rounded-full bg-amber-500 text-white flex items-center justify-center text-[10px] shadow"><i class="fa-solid fa-check-double"></i></span>`;
+                    }
+                    button.onclick = () => selectExamOption(current.id, opt);
+                }
+
+                container.appendChild(button);
+            });
+
+            if (quizMode === 'study' && studyAns) {
+                explanationCard.style.display = 'flex';
+                document.getElementById('explanationTextDisplay').innerText = current.explain;
+            }
+        }
+
+        // Render Map
+        function renderQuestionMap() {
+            const container = document.getElementById('questionsMapContainer');
+            container.innerHTML = "";
+
+            activeQuestions.forEach((q, idx) => {
+                const btn = document.createElement('button');
+                btn.className = "h-9 rounded-xl font-black text-xs transition-all flex items-center justify-center active:scale-90 shadow-sm";
+                btn.innerText = q.id;
+
+                const isCurrent = idx === currentIndex;
+                const studyAns = studyResults[q.id];
+                const examAns = examAnswers[q.id];
+
+                if (isCurrent) {
+                    btn.classList.add('ring-2', 'ring-indigo-400', 'scale-105', 'z-10');
+                }
+
+                if (quizMode === 'study') {
+                    if (studyAns) {
+                        if (studyAns.correct) {
+                            btn.classList.add('bg-emerald-500', 'text-white', 'hover:bg-emerald-600');
+                        } else {
+                            btn.classList.add('bg-rose-500', 'text-white', 'hover:bg-rose-600');
+                        }
+                    } else {
+                        btn.classList.add('bg-white/45', 'dark:bg-slate-800/30', 'text-slate-700', 'dark:text-slate-300', 'hover:bg-white/70', 'dark:hover:bg-slate-700/60');
+                    }
+                } else {
+                    if (examAns) {
+                        btn.classList.add('bg-amber-500', 'text-white', 'hover:bg-amber-600');
+                    } else {
+                        btn.classList.add('bg-white/45', 'dark:bg-slate-800/30', 'text-slate-700', 'dark:text-slate-300', 'hover:bg-white/70', 'dark:hover:bg-slate-700/60');
+                    }
+                }
+
+                btn.onclick = () => {
+                    currentIndex = idx;
+                    renderQuiz();
+                    renderQuestionMap();
+                }
+
+                container.appendChild(btn);
+            });
+        }
+
+        // Selection Action Handler
+        function selectStudyOption(qId, selectedOpt) {
+            const q = rawQuestionsData.find(item => item.id === qId);
+            const isCorrect = q.answer === selectedOpt;
+            studyResults[qId] = {
+                correct: isCorrect,
+                selectedOption: selectedOpt
+            };
+
+            playQuizSound(isCorrect ? 'correct' : 'wrong');
+            saveStateToLocalStorage();
+            updateStats();
+            renderQuiz();
+            renderQuestionMap();
+        }
+
+        // Exam Mode Option Selector
+        function selectExamOption(qId, selectedOpt) {
+            examAnswers[qId] = selectedOpt;
+            updateStats();
+            renderQuiz();
+            renderQuestionMap();
+        }
+
+        // Metrics calculations
+        function updateStats() {
+            let correct = 0;
+            let wrong = 0;
+            let totalAnswered = 0;
+
+            if (quizMode === 'study') {
+                rawQuestionsData.forEach(q => {
+                    if (studyResults[q.id]) {
+                        totalAnswered++;
+                        if (studyResults[q.id].correct) correct++;
+                        else wrong++;
+                    }
+                });
+            } else {
+                rawQuestionsData.forEach(q => {
+                    if (examAnswers[q.id]) {
+                        totalAnswered++;
+                        if (examAnswers[q.id] === q.answer) correct++;
+                        else wrong++;
+                    }
+                });
+            }
+
+            document.getElementById('correctCountText').innerText = correct;
+            document.getElementById('wrongCountText').innerText = wrong;
+            document.getElementById('answeredRatioText').innerText = `Yechildi: ${totalAnswered} / ${rawQuestionsData.length}`;
+            
+            const percent = totalAnswered > 0 ? Math.round((totalAnswered / rawQuestionsData.length) * 100) : 0;
+            document.getElementById('progressBarPercentage').innerText = `${percent}%`;
+            document.getElementById('progressBarFill').style.width = `${percent}%`;
+
+            document.getElementById('bookmarkCountText').innerText = bookmarkedQuestionIds.length;
+        }
+
+        // Prev & Next navigation
+        function navigateToQuestion(direction) {
+            if (activeQuestions.length === 0) return;
+            currentIndex += direction;
+            if (currentIndex < 0) currentIndex = activeQuestions.length - 1;
+            if (currentIndex >= activeQuestions.length) currentIndex = 0;
+            renderQuiz();
+            renderQuestionMap();
+        }
+
+        // Toggle bookmarks (Yulduzcha)
+        function toggleBookmarkActiveQuestion() {
+            if (activeQuestions.length === 0) return;
+            const current = activeQuestions[currentIndex];
+            const idxInBookmarks = bookmarkedQuestionIds.indexOf(current.id);
+
+            if (idxInBookmarks > -1) {
+                bookmarkedQuestionIds.splice(idxInBookmarks, 1);
+            } else {
+                bookmarkedQuestionIds.push(current.id);
+            }
+
+            saveStateToLocalStorage();
+            renderQuiz();
+            updateStats();
+        }
+
+        // Clears current state (Tozalash)
+        function resetQuizState() {
+            const confirmReset = confirm("Barcha belgilangan test natijalarini tozalab yuborishni xohlaysizmi?");
+            if (confirmReset) {
+                studyResults = {};
+                examAnswers = {};
+                try {
+                    localStorage.removeItem('lit_study_results');
+                } catch (e) {}
+                updateStats();
+                renderQuiz();
+                renderQuestionMap();
+            }
+        }
+
+        // Finish exam prompt inside modal dialog
+        function finishExamPrompt() {
+            const answeredCount = Object.keys(examAnswers).length;
+            const confirmed = confirm(`Jami 183 ta savoldan ${answeredCount} tasiga javob berdingiz. Imtihonni topshirishni tasdiqlaysizmi?`);
+            if (confirmed) {
+                finishExam();
+            }
+        }
+
+        function finishExam() {
+            clearInterval(examTimerInterval);
+            
+            let correct = 0;
+            let wrong = 0;
+            rawQuestionsData.forEach(q => {
+                const ans = examAnswers[q.id];
+                if (ans) {
+                    if (ans === q.answer) correct++;
+                    else wrong++;
+                }
+            });
+
+            const total = rawQuestionsData.length;
+            const percent = Math.round((correct / total) * 100);
+
+            // Populate Modal values
+            document.getElementById('modalTotalAnswered').innerText = Object.keys(examAnswers).length;
+            document.getElementById('modalCorrect').innerText = correct;
+            document.getElementById('modalIncorrect').innerText = wrong;
+            document.getElementById('modalPercentText').innerText = `To'g'ri ko'rsatkich: ${percent}%`;
+            document.getElementById('modalPercentBar').style.width = `${percent}%`;
+
+            let gradingText = "";
+            if (percent >= 86) {
+                gradingText = "A'LO! Veb dizayn va grafik texnologiyalaridan dars materiallarini mukammal o'zlashtirganingiz tasdiqlandi!";
+            } else if (percent >= 71) {
+                gradingText = "YAXSHI. Savollarning katta qismiga mantiqiy va to'g'ri javob berdingiz. HTML/CSS va veb-dizaynni yaxshi bilasiz.";
+            } else if (percent >= 55) {
+                gradingText = "QONIQLARLI. O'tish chegarasidan muvaffiyatli o'tdingiz. Lekin FrontPage va murakkab CSS buyruqlarini yana takrorlash foydali.";
+            } else {
+                gradingText = "QONIQARSIZ. Afsuski, yetarli natija qayd etilmadi. O'rganish rejimiga qaytib, vizual simulyatorlar bilan har bir savol ustida ishlang.";
+            }
+            document.getElementById('modalGradeText').innerText = gradingText;
+
+            // Show results modal
+            document.getElementById('examResultModal').classList.remove('hidden');
+        }
+
+        function reviewExamAnswers() {
+            rawQuestionsData.forEach(q => {
+                const ans = examAnswers[q.id];
+                if (ans) {
+                    studyResults[q.id] = {
+                        correct: ans === q.answer,
+                        selectedOption: ans
+                    };
+                }
+            });
+            saveStateToLocalStorage();
+            document.getElementById('examResultModal').classList.add('hidden');
+            changeQuizMode('study');
+        }
+
+        function closeModalAndReset() {
+            document.getElementById('examResultModal').classList.add('hidden');
+            studyResults = {};
+            examAnswers = {};
+            try {
+                localStorage.removeItem('lit_study_results');
+            } catch (e) {}
+            changeQuizMode('study');
+        }
+
+        // Theme management - Default to light mode as requested
+        function toggleTheme() {
+            const html = document.documentElement;
+            if (html.classList.contains('dark')) {
+                html.classList.remove('dark');
+                try {
+                    localStorage.setItem('theme', 'light');
+                } catch (e) {}
+            } else {
+                html.classList.add('dark');
+                try {
+                    localStorage.setItem('theme', 'dark');
+                } catch (e) {}
+            }
+            updateThemeToggleButton();
+        }
+
+        function updateThemeToggleButton() {
+            const html = document.documentElement;
+            const icon = document.getElementById('themeIcon');
+            if (html.classList.contains('dark')) {
+                icon.className = "fa-solid fa-sun text-amber-400";
+            } else {
+                icon.className = "fa-solid fa-moon text-slate-700";
+            }
+        }
+
+        // Web Audio API Synthesizer (Tovush effektlari)
+        let audioCtx = null;
+        function playQuizSound(type) {
+            try {
+                if (!audioCtx) {
+                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContextClass) {
+                        audioCtx = new AudioContextClass();
+                    }
+                }
+                if (!audioCtx) return;
+
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                if (type === 'correct') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(523.25, audioCtx.currentTime); // C5
+                    osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.08); // E5
+                    osc.frequency.setValueAtTime(783.99, audioCtx.currentTime + 0.16); // G5
+                    gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.005, audioCtx.currentTime + 0.35);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.35);
+                } else if (type === 'wrong') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(196.00, audioCtx.currentTime); // G3
+                    osc.frequency.setValueAtTime(146.83, audioCtx.currentTime + 0.12); // D3
+                    gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.005, audioCtx.currentTime + 0.45);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.45);
+                }
+            } catch (err) {
+                // Ignore silently
+            }
+        }
+
+        // Initial Theme Configuration: Defaults always to Light mode
+        try {
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme === 'dark') {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        } catch (e) {
+            document.documentElement.classList.remove('dark');
+        }
+
+        window.onload = function() {
+            updateThemeToggleButton();
+            loadStateFromLocalStorage();
+            initializeQuestions();
+            filterQuestions(); 
+        }
+    </script>
+</body>
+</html>
